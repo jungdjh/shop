@@ -160,6 +160,7 @@ const isDone = (g, x) => x.checked || !!done[doneKey(g, x)];
 
 function takeIncoming() {
   const h = location.hash.slice(1);
+  if (h === 'setup') { history.replaceState(null, '', location.pathname); tab = 'setup'; render(); return true; }
   const m = h.match(/(?:^|&)(?:l|list)=([\s\S]*)$/);
   if (!m) return false;
   // Shortcuts' URL Encode leaves + and & as they are, so decode the rest of the hash ourselves
@@ -185,8 +186,9 @@ function loadList(text, fromNote) {
     if (hist.length > 60) hist = hist.slice(-60);
     store.set('hist', hist);
     animIn = true;
+    if (fromNote) store.set('viaNotes', true);
     toast(fromNote ? 'Got the latest list from Notes' : 'List updated');
-  } else if (fromNote) toast('List is up to date');
+  } else if (fromNote) { store.set('viaNotes', true); toast('List is up to date'); }
   tab = 'list'; render();
 }
 
@@ -291,9 +293,10 @@ function renderList() {
   if (!groups.length) {
     return `<section class="empty">
       <button class="big primary" data-a="pastego">Paste today's list</button>
-      <a class="btn big" href="shortcuts://run-shortcut?name=Grab">or open from Notes</a>
-      <div id="pasteWrap" hidden>${pasteBox()}</div>
-      <p class="small">First time? <button class="link" data-a="setup">Set up the one-tap shortcut</button></p></section>`;
+      ${store.get('viaNotes', false)
+        ? `<a class="btn big" href="shortcuts://x-callback-url/run-shortcut?name=Grab&x-error=${encodeURIComponent(location.origin + location.pathname + '#setup')}">or open from Notes</a>`
+        : `<button class="big" data-a="setup">or set up one tap from Notes</button>`}
+      <div id="pasteWrap" hidden>${pasteBox()}</div></section>`;
   }
   let total = 0, got = 0; const inNotes = [], skipped = [];
   const secs = [];
