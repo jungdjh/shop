@@ -22,7 +22,11 @@ for (const [id, ko, en, looks, pick, q, cat] of ROWS) {
 ALIASES.sort((a, b) => b[0].length - a[0].length);
 const STORE_IDX = STORES.flatMap(([t, words, en]) => words.split('|').map(w => [norm(w), t, en]));
 const NOTE_IDX = [...NOTE_WORDS].sort((a, b) => b[0].length - a[0].length);
-const CAT_ICON = { produce:'🥬', meat:'🥩', sea:'🐟', fresh:'🥚', frozen:'🧊', pantry:'🫙', noodle:'🍜', snack:'🍪', bakery:'🍞', drink:'🥤', house:'🧻' };
+const CAT_ICON = { produce:'carrot', meat:'beef', sea:'fish', fresh:'egg', frozen:'snowflake', pantry:'package', noodle:'soup', snack:'cookie', bakery:'croissant', drink:'cup-soda', house:'spray-can' };
+// Walking order through a market: produce first, household last.
+const AISLE_OF = { produce:0, meat:1, sea:1, fresh:1, frozen:2, pantry:3, noodle:3, bakery:3, drink:3, snack:4, house:5 };
+const AISLES = ['Produce', 'Fridge', 'Frozen', 'Dry & cans', 'Snacks', 'Household', 'Other'];
+const aisleOf = x => { const g = x.id && GUIDE[x.id]; return g && g.cat in AISLE_OF ? AISLE_OF[g.cat] : 6; };
 const PHOTOS = window.PHOTOS || {};
 
 function lev1(a, b) { // edit distance <= 1
@@ -180,6 +184,7 @@ function loadList(text, fromNote) {
     if (hist.length && hist[hist.length - 1].d === entry.d) hist[hist.length - 1] = entry; else hist.push(entry);
     if (hist.length > 60) hist = hist.slice(-60);
     store.set('hist', hist);
+    animIn = true;
     toast(fromNote ? 'Got the latest list from Notes' : 'List updated');
   } else if (fromNote) toast('List is up to date');
   tab = 'list'; render();
@@ -229,73 +234,99 @@ function lastBuy(k) { const m = mem[k]; if (!m || !m.buys) return null; const pa
 // ---------- render
 function itemTitle(x) { const g = x.id && GUIDE[x.id]; const t = mem[x.key] && mem[x.key].teach; return { en: (g && g.en) || (t && t.en) || '', g }; }
 
-function picHTML(x) {
+const SEEN = new Set(); // photos already shown once: no fade on redraw
+function picHTML(x, small) {
   const own = photoURL[x.key];
-  if (own) return `<img src="${own}" alt="Your photo">`;
+  const img = (src, alt, lazy) => `<img src="${src}" alt="${alt}"${lazy ? ' loading="lazy"' : ''} class="${SEEN.has(src) ? 'in' : ''}" onload="this.classList.add('in');SEEN.add(this.getAttribute('src'))">`;
+  if (own) return img(own, 'Your photo');
   const p = x.id && PHOTOS[x.id];
-  if (p) return `<img src="img/${p.f}" alt="" loading="lazy">`;
+  if (p) return img('img/' + p.f, '', true);
   const g = x.id && GUIDE[x.id];
-  return `<span class="emo">${g ? CAT_ICON[g.cat] || '🛒' : esc([...x.base][0] || '?')}</span>`;
+  return `<span class="noph">${ic(g ? CAT_ICON[g.cat] || 'shopping-cart' : 'search')}${small ? '' : '<span>No photo yet</span>'}</span>`;
 }
-
-function card(g, x) {
+// Unclear lines get an "Ask her" chip: not in the guide, a question or choice in her note,
+// "anything is fine" (not real approval), or a note that names a second item.
+function isUnclear(x) {
+  if (!x.id) return true;
+  const n = x.note || '';
+  if (/[?？]|\bor\b|인지|아마|아무거나|아무거|또는/.test(n + ' ' + x.base)) return true;
+  if (n) for (const w of n.split(/[\s,]+/)) { const m = matchItem(w); if (m && m !== x.id && w.length >= 2) return true; }
+  return false;
+}
+function lastLine(x) {
+  const m = mem[x.key]; if (!m) return '';
+  const lb = lastBuy(x.key), v = m.verdict;
+  if (!lb && !v) return '';
+  const own = photoURL[x.key];
+  const what = m.pick ? esc(m.pick) : lb ? 'Bought ' + fmtDate(lb.d) : '';
+  const verdict = v ? (v.ok ? `<span class="vok">${ic('check')}right</span>` : `<span class="vbad">wanted: ${esc(v.note || 'something else')}</span>`) : '';
+  return `<div class="last">${own ? `<img src="${own}" alt="">` : ''}<span><b>Last time</b> ${what}${lb && m.pick ? ' · ' + fmtDate(lb.d) : ''} ${verdict}</span></div>`;
+}
+function card(g, x, i) {
   const { en, g: gd } = itemTitle(x);
-  const lb = lastBuy(x.key), v = mem[x.key] && mem[x.key].verdict;
   const q = encodeURIComponent((gd ? gd.q + ' ' : '') + x.base);
-  let last = '';
-  if (v) last = `<div class="last ${v.ok ? 'ok' : 'bad'}">${v.ok ? '✓ Last time was right' : '✗ Last time wrong' + (v.note ? ': ' + esc(v.note) : '')}</div>`;
-  else if (lb) last = `<div class="last">Bought ${fmtDate(lb.d)}</div>`;
-  return `<article class="card" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}">
-    <button class="pic" data-a="info" aria-label="Show details for ${esc(x.base)}">${picHTML(x)}${photoURL[x.key] ? '<span class="mine">yours</span>' : ''}</button>
-    <button class="body" data-a="info" aria-expanded="false">
-      <span class="ko">${esc(x.base)}${x.qty ? ` <span class="qty">×${esc(x.qty)}</span>` : ''}</span>
-      <span class="en${en ? '' : ' unk'}">${en ? esc(en) : 'Not in the guide yet'}</span>
-      ${x.note ? `<span class="note">${esc(x.noteEn || x.note)}</span>` : ''}
-      ${last}
-    </button>
-    <button class="tick" data-a="got" aria-label="Got ${esc(x.base)}"><span>✓</span></button>
-    <div class="info">
-      ${x.note && x.noteEn ? `<p class="small">Her note: ${esc(x.note)}</p>` : ''}
-      ${gd && gd.looks ? `<p>${esc(gd.looks)}</p>` : ''}
+  const photo = !!(photoURL[x.key] || (x.id && PHOTOS[x.id]));
+  return `<article class="card${animIn ? ' enter' : ''}" style="${animIn ? `animation-delay:${Math.min(i, 10) * 30}ms` : ''}" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}">
+    <div class="ph${photo ? '' : ' none'}">${picHTML(x)}${photoURL[x.key] ? '<span class="mine">Your photo</span>' : ''}</div>
+    <div class="cb" data-a="info">
+      <div class="ko">${esc(x.base)}${x.qty ? ` <span class="qty">×${esc(x.qty)}</span>` : ''}</div>
+      <div class="en${en ? '' : ' unk'}">${en ? esc(en) : 'Not in the guide yet'}</div>
+      ${x.note || isUnclear(x) ? `<div class="chips2">${x.note ? `<span class="note">${esc(x.noteEn || x.note)}</span>` : ''}${isUnclear(x) ? `<button class="ask" data-a="ask">${ic('message-circle-question')}Ask her</button>` : ''}</div>` : ''}
+      ${gd && gd.looks ? `<p class="looks">${esc(gd.looks)}</p>` : ''}
       ${gd && gd.pick ? `<p class="tip">${esc(gd.pick)}</p>` : ''}
-      ${lb ? `<p class="small">Last bought ${fmtDate(lb.d)}${lb.store ? ' at ' + esc(storeName(lb.store)) : ''}.</p>` : ''}
-      <div class="row">
-        <a class="btn" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">More photos</a>
-        <button data-a="photo">📷 My photo</button>
-        ${en ? '' : '<button data-a="teach">Name it</button>'}
+      ${lastLine(x)}
+      <div class="tools">
+        <a href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">${ic('images')}More photos</a>
+        <button data-a="photo">${ic('camera')}${photoURL[x.key] ? 'Retake' : 'My photo'}</button>
+        ${en ? '' : `<button data-a="teach">${ic('search')}Name it</button>`}
       </div>
-    </div></article>`;
+    </div>
+    <button class="gotit" data-a="got"><span class="gc">${ic('check')}</span>Got it</button>
+  </article>`;
 }
 function storeName(t) { const s = STORES.find(x => x[0] === t); return s && s[2] || ''; }
 
+let animIn = false;
 function renderList() {
   if (!groups.length) {
-    return `<section class="empty"><h2>No list yet</h2>
-      <p>Tap the <b>Grab</b> shortcut on your home screen to bring in the 쇼핑 note, or paste it below.</p>
-      ${pasteBox()}
-      <p class="small"><button class="link" data-a="setup">Set up the one-tap shortcut</button></p></section>`;
+    return `<section class="empty">
+      <button class="big primary" data-a="pastego">Paste today's list</button>
+      <a class="btn big" href="shortcuts://run-shortcut?name=Grab">or open from Notes</a>
+      <div id="pasteWrap" hidden>${pasteBox()}</div>
+      <p class="small">First time? <button class="link" data-a="setup">Set up the one-tap shortcut</button></p></section>`;
   }
-  let total = 0, got = 0; const cart = [], inNotes = [], skipped = [];
-  const live = groups.map((g, gi) => {
+  let total = 0, got = 0; const inNotes = [], skipped = [];
+  const secs = [];
+  groups.forEach((g, gi) => {
     const items = g.items.filter(x => !x.skip && !x.checked);
     g.items.forEach(x => { if (x.skip) skipped.push(x); else if (x.checked) inNotes.push(x); });
-    items.forEach(x => { total++; if (isDone(g, x)) { got++; cart.push([g, x]); } });
-    return { g, gi, todo: items.filter(x => !isDone(g, x)) };
+    if (!items.length) return;
+    const todo = items.filter(x => !isDone(g, x)).map((x, i) => [x, i]).sort((p, q) => aisleOf(p[0]) - aisleOf(q[0]) || p[1] - q[1]).map(p => p[0]);
+    const doneI = items.filter(x => isDone(g, x));
+    total += items.length; got += doneI.length;
+    secs.push({ g, gi, todo, doneI });
   });
-  const open = live.filter(s => s.todo.length);
-  const secs = open.map(({ g, gi, todo }) => `<section class="store" id="s${gi}">
-      <h2><span>${esc(g.en || g.name || 'List')}</span>${g.en && g.name ? `<small>${esc(g.name)}</small>` : ''}<em>${todo.length}</em></h2>
-      ${todo.map(x => card(g, x)).join('')}</section>`).join('');
+  let n = 0;
+  const body = secs.map(({ g, gi, todo, doneI }) => {
+    let lastA = -1;
+    const cards = todo.map(x => { const a = aisleOf(x); const head = a !== lastA && todo.length > 2 ? `<h3 class="aisle">${AISLES[a]}</h3>` : ''; lastA = a; return head + card(g, x, n++); }).join('');
+    return `<section class="store" id="s${gi}">
+      <h2 class="sh"><span>${esc(g.en || g.name || 'List')}</span>${g.en && g.name ? `<small>${esc(g.name)}</small>` : ''}<em>${todo.length ? doneI.length + ' of ' + (todo.length + doneI.length) : 'done'}</em></h2>
+      ${cards}
+      ${doneI.length ? `<div class="donebox">${doneI.map(x => `<div class="crow" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}">${ic('check', 'cc')}<span class="cname">${esc(x.base)} <small>${esc(itemTitle(x).en)}</small></span><button data-a="got" class="undo">${ic('undo-2')}Undo</button></div>`).join('')}</div>` : ''}
+    </section>`;
+  }).join('');
+  const open = secs.filter(s => s.todo.length);
   const chips = open.length > 1 ? `<nav class="chips">${open.map(({ g, gi, todo }) => `<button data-a="jump" data-s="${gi}">${esc(g.en || g.name || 'List')} <b>${todo.length}</b></button>`).join('')}</nav>` : '';
   const pct = total ? Math.round(got / total * 100) : 0;
   const listDate = hist.length ? fmtDate(hist[hist.length - 1].d) : '';
   const allDone = total > 0 && got === total;
-  const doneBox = allDone ? `<section class="alldone"><div class="big-check">✓</div><h2>All done</h2><p>Everything is in the cart.</p></section>` : total === 0 ? `<section class="alldone"><h2>Nothing left to buy</h2><p>Every line in the 쇼핑 note is ticked.</p></section>` : '';
-  const cartBox = cart.length ? `<section class="cart"><h3>In the cart · ${cart.length}</h3>${cart.map(([g, x]) => `<div class="crow" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}"><span class="cname">${esc(x.base)} <small>${esc(itemTitle(x).en)}</small></span><button data-a="got" class="undo">Undo</button></div>`).join('')}</section>` : '';
-  return `<div class="stick"><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${total ? (allDone ? 'Done' : (total - got) + ' to go') : '—'}</b></div>${chips}</div>
-    ${doneBox}${secs}${cartBox}
+  const doneBox = allDone ? `<section class="alldone"><div class="big-check">${ic('check')}</div><h2>All done</h2></section>` : total === 0 ? `<section class="alldone"><h2>Nothing left to buy</h2><p>Every line in the 쇼핑 note is ticked.</p></section>` : '';
+  animIn = false;
+  return `<div class="stick"><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${total ? got + ' of ' + total : '0'}</b></div>${chips}</div>
+    ${doneBox}${body}
     <div class="finish">
-      ${got || inNotes.length ? `<button class="big${allDone ? '' : ' quiet'}" data-a="review">Home? Ask if it was right</button>` : ''}
+      ${got || inNotes.length ? `<button class="big${allDone ? ' primary' : ''}" data-a="review">Home? Ask if it was right</button>` : ''}
       ${inNotes.length || skipped.length ? `<details class="innotes"><summary>Not on today's run (${inNotes.length + skipped.length})</summary>
         ${inNotes.length ? `<p>Already ticked in Notes: ${inNotes.map(x => esc(x.base)).join(', ')}</p>` : ''}
         ${skipped.length ? `<p>She wrote "no": ${skipped.map(x => esc(x.base)).join(', ')}</p>` : ''}</details>` : ''}
@@ -325,8 +356,9 @@ function renderReview() {
     <p class="small">Show her what you bought. One tap each; you'll see it next time the same thing is on the list.</p>
     ${uniq.length ? uniq.map(x => {
       const v = mem[x.key] && mem[x.key].verdict && mem[x.key].verdict.d === today() ? mem[x.key].verdict : null;
-      return `<div class="rv" data-k="${esc(x.key)}"><div class="rvpic">${picHTML(x)}</div><div class="rvb"><b>${esc(x.base)}</b> <span class="en">${esc(itemTitle(x).en)}</span>
-        <div class="row"><button class="${v && v.ok ? 'on ok' : ''}" data-a="vok">✓ Right</button><button class="${v && !v.ok ? 'on bad' : ''}" data-a="vbad">✗ Wrong</button></div>
+      return `<div class="rv" data-k="${esc(x.key)}"><div class="rvpic">${picHTML(x, true)}</div><div class="rvb"><b>${esc(x.base)}</b> <span class="en">${esc(itemTitle(x).en)}</span>
+        <div class="row"><button class="${v && v.ok ? 'on ok' : ''}" data-a="vok">${ic('check')}Right</button><button class="${v && !v.ok ? 'on bad' : ''}" data-a="vbad">${ic('x')}Wrong</button></div>
+        <input class="vnote" value="${esc((mem[x.key] && mem[x.key].pick) || '')}" placeholder="Brand or what you got (optional)" data-a="vpick" aria-label="Brand you bought">
         ${v && !v.ok ? `<input class="vnote" value="${esc(v.note || '')}" placeholder="What did she want instead?" data-a="vnote" aria-label="What she wanted">` : ''}</div></div>`;
     }).join('') : '<p>Nothing checked off yet.</p>'}
     <button class="big" data-a="tab" data-t="list">Back to the list</button></section>`;
@@ -356,7 +388,7 @@ function renderDinners() {
   const dish = ({ d: [id, en, ko, , needs], why }) => {
     const rows = needs.map(k => {
       const g = GUIDE[k];
-      if (onList.has(k)) return `<li class="has">✓ ${esc(g.ko)} <span>${esc(g.en)}</span></li>`;
+      if (onList.has(k)) return `<li class="has">${ic('check')}${esc(g.ko)} <span>${esc(g.en)}</span></li>`;
       if (STAPLES.includes(k) || recent.has(k)) return `<li class="home">· ${esc(g.ko)} <span>have it?</span></li>`;
       missing.add(g.ko); return `<li>+ ${esc(g.ko)} <span>${esc(g.en)}</span></li>`;
     }).join('');
@@ -365,7 +397,7 @@ function renderDinners() {
   const p = planned.map(dish).join(''), i = ideas.map(dish).join('');
   const miss = [...missing];
   return `<section class="dinners"><h2>Dinners</h2>
-    <p class="small">✓ on the list · + missing · “have it?” = usually at home or bought lately.</p>
+    <p class="small">Green: on the list · + missing · “have it?” = usually at home or bought lately.</p>
     ${p ? `<h3 class="sub">Planned on this list</h3>${p}` : ''}
     ${i ? `<h3 class="sub">Ideas from past lists</h3>${i}` : ''}
     ${miss.length ? `<div class="addbox"><b>Missing</b><p>${miss.map(esc).join(', ')}</p>
@@ -412,6 +444,8 @@ function render() {
   setTimeout(keepAwake, 0);
   const v = { list: renderList, review: renderReview, dinners: renderDinners, more: renderMore, setup: renderSetup }[tab]();
   $('#main').innerHTML = v;
+  const st = document.querySelector('.stick'); document.documentElement.style.setProperty('--sh', (st ? st.offsetHeight : 0) + 'px');
+  document.querySelectorAll('.ask').forEach(b => prepAsk(b.closest('[data-k]').dataset.k));
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab || (tab === 'review' && b.dataset.t === 'list') || (tab === 'setup' && b.dataset.t === 'more') ? 'page' : 'false'));
 }
 
@@ -419,13 +453,50 @@ let toastT;
 let toastAct = null;
 function toast(msg, act) { const t = $('#toast'); toastAct = act || null; t.innerHTML = esc(msg) + (act ? ' <button data-a="toastact">Undo</button>' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; toastAct = null; }, act ? 4500 : 2600); }
 
+// ---------- motion, swipe, ask
+const calm = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function gotMotion(c) {
+  if (!calm()) return Promise.resolve();
+  c.classList.add('going'); if (navigator.vibrate) navigator.vibrate(12);
+  return new Promise(r => setTimeout(() => { c.style.height = c.offsetHeight + 'px'; c.offsetHeight; c.classList.add('shrink'); c.style.height = '0px'; setTimeout(r, 200); }, 120));
+}
+let sw = null;
+document.addEventListener('touchstart', e => { const c = e.target.closest('.card'); if (!c || e.touches.length > 1) return; const t = e.touches[0]; sw = { c, x: t.clientX, y: t.clientY, dx: 0, on: false }; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!sw) return; const t = e.touches[0]; const dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!sw.on) { if (Math.abs(dy) > 12) { sw = null; return; } if (dx > 14 && dx > Math.abs(dy) * 1.5) sw.on = true; else return; }
+  sw.dx = Math.max(0, dx); sw.c.style.transform = `translateX(${sw.dx}px)`; sw.c.classList.toggle('arm', sw.dx > 90);
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!sw) return; const { c, dx, on } = sw; sw = null; if (!on) return;
+  c.style.transform = ''; c.classList.remove('arm');
+  if (dx > 90) { const b = c.querySelector('.gotit'); if (b) b.click(); }
+});
+const askFile = {};
+async function prepAsk(k) {
+  if (askFile[k]) return;
+  const x = groups.flatMap(g => g.items).find(i => i.key === k); if (!x) return;
+  const src = photoURL[k] || (x.id && PHOTOS[x.id] && 'img/' + PHOTOS[x.id].f);
+  if (!src) return;
+  try { const b = await (await fetch(src)).blob(); askFile[k] = new File([b], 'grab.jpg', { type: b.type || 'image/jpeg' }); } catch (e) {}
+}
+function askHer(k) {
+  const x = groups.flatMap(g => g.items).find(i => i.key === k); if (!x) return;
+  const text = `이거 맞나요? ${x.line || x.base}`;
+  const f = askFile[k];
+  const data = f && navigator.canShare && navigator.canShare({ files: [f] }) ? { files: [f], text } : { text };
+  if (navigator.share) navigator.share(data).catch(() => {});
+  else location.href = 'sms:&body=' + encodeURIComponent(text);
+}
+
 // ---------- events
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, c = el.closest('[data-k]'), k = c && c.dataset.k;
   if (a === 'restore') return;
   if (a === 'photo') return pickPhoto(k);
-  if (a === 'got' && el.classList.contains('tick')) { c.classList.add('going'); await new Promise(r => setTimeout(r, 160)); }
+  if (a === 'ask') return askHer(k);
+  if (a === 'got' && c.classList.contains('card')) await gotMotion(c);
   if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
   if (a === 'got') {
     const dk = c.dataset.dk; let g, x;
@@ -438,7 +509,8 @@ document.addEventListener('click', async e => {
     if (done[dk]) toast('Got ' + x.base, () => { const b = document.querySelector(`.crow[data-dk="${CSS.escape(dk)}"] [data-a=got]`); if (b) b.click(); });
   }
   else if (a === 'toastact') { const f = toastAct; $('#toast').hidden = true; toastAct = null; if (f) f(); }
-  else if (a === 'info') { const open = c.classList.toggle('open'); c.querySelector('.body').setAttribute('aria-expanded', open); }
+  else if (a === 'info') { if (e.target.closest('a,button')) return; c.classList.toggle('open'); }
+  else if (a === 'pastego') { try { const t = await navigator.clipboard.readText(); if (t.trim()) return loadList(t, false); } catch (err) {} const w = $('#pasteWrap'); w.hidden = false; $('#pasteTxt').focus(); }
   else if (a === 'teach') { const en = prompt('What is it in English?'); if (en && en.trim()) { memOf(k).teach = { en: en.trim() }; saveMem(); render(); } }
   else if (a === 'review') { tab = 'review'; render(); scrollTo(0, 0); }
   else if (a === 'vok' || a === 'vbad') { const m = memOf(k); m.verdict = { ok: a === 'vok', note: a === 'vok' ? '' : (m.verdict && m.verdict.note) || '', d: today() }; saveMem(); render(); if (a === 'vbad') { const i = document.querySelector(`[data-k="${CSS.escape(k)}"] .vnote`); if (i) i.focus(); } }
@@ -453,6 +525,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   const el = e.target;
+  if (el.dataset.a === 'vpick') { const k = el.closest('[data-k]').dataset.k; memOf(k).pick = el.value.trim(); saveMem(); toast('Saved'); }
   if (el.dataset.a === 'vnote') { const k = el.closest('[data-k]').dataset.k; memOf(k).verdict.note = el.value.trim(); saveMem(); toast('Saved'); }
   if (el.dataset.a === 'restore' && el.files[0]) restore(el.files[0]);
 });
@@ -489,7 +562,7 @@ function download(file, ok) { const a = document.createElement('a'); a.href = UR
 async function restore(f) {
   try {
     const d = JSON.parse(await f.text()); if (d.app !== 'grab') throw 0;
-    for (const [k, v] of Object.entries(d.mem || {})) { const m = memOf(k); const seen = new Set(m.buys.map(b => b.d)); m.buys = [...m.buys, ...(v.buys || []).filter(b => !seen.has(b.d))].sort((a, b) => a.d < b.d ? -1 : 1); if (v.verdict && (!m.verdict || v.verdict.d > m.verdict.d)) m.verdict = v.verdict; if (v.teach && !m.teach) m.teach = v.teach; }
+    for (const [k, v] of Object.entries(d.mem || {})) { const m = memOf(k); const seen = new Set(m.buys.map(b => b.d)); m.buys = [...m.buys, ...(v.buys || []).filter(b => !seen.has(b.d))].sort((a, b) => a.d < b.d ? -1 : 1); if (v.verdict && (!m.verdict || v.verdict.d > m.verdict.d)) m.verdict = v.verdict; if (v.teach && !m.teach) m.teach = v.teach; if (v.pick && !m.pick) m.pick = v.pick; }
     const have = new Set(hist.map(h => h.d + h.text)); hist = [...hist, ...(d.hist || []).filter(h => !have.has(h.d + h.text))].sort((a, b) => a.d < b.d ? -1 : 1).slice(-60);
     for (const [k, u] of Object.entries(d.photos || {})) { const b = await (await fetch(u)).blob(); await idb.put(k, b); photoURL[k] = URL.createObjectURL(b); }
     saveMem(); store.set('hist', hist); render(); toast('Backup restored');
@@ -500,6 +573,11 @@ async function restore(f) {
 window.addEventListener('hashchange', takeIncoming);
 (async () => {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (typeof SEED !== 'undefined' && !store.get('seed:' + SEED.id, false)) {
+    for (const [k, id, st] of SEED.items) { const m = memOf(k); if (id) m.id = id; if (!m.buys.some(b => b.d === SEED.d)) m.buys.unshift({ d: SEED.d, store: st }); if (!m.verdict) m.verdict = { ok: true, note: '', d: SEED.d }; if (SEED.picks[k] && !m.pick) m.pick = SEED.picks[k]; }
+    saveMem(); store.set('seed:' + SEED.id, true);
+  }
+  animIn = true;
   setTimeout(prepBackup, 1500);
   takeIncoming();
   render();
