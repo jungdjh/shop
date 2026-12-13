@@ -264,28 +264,46 @@ function lastLine(x) {
   const verdict = v ? (v.ok ? `<span class="vok">${ic('check')}right</span>` : `<span class="vbad">wanted: ${esc(v.note || 'something else')}</span>`) : '';
   return `<div class="last">${own ? `<img src="${own}" alt="">` : ''}<span><b>Last time</b> ${what}${lb && m.pick ? ' · ' + fmtDate(lb.d) : ''} ${verdict}</span></div>`;
 }
-function card(g, x, i) {
-  const { en, g: gd } = itemTitle(x);
-  const q = encodeURIComponent((gd ? gd.q + ' ' : '') + x.base);
-  const photo = !!(photoURL[x.key] || (x.id && PHOTOS[x.id]));
-  return `<article class="card${animIn ? ' enter' : ''}" style="${animIn ? `animation-delay:${Math.min(i, 10) * 30}ms` : ''}" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}">
-    <div class="ph${photo ? '' : ' none'}">${picHTML(x)}${photoURL[x.key] ? '<span class="mine">Your photo</span>' : ''}</div>
-    <div class="cb" data-a="info">
-      <div class="ko">${esc(x.base)}${x.qty ? ` <span class="qty">×${esc(x.qty)}</span>` : ''}</div>
-      <div class="en${en ? '' : ' unk'}">${en ? esc(en) : 'Not in the guide yet'}</div>
-      ${x.note || isUnclear(x) ? `<div class="chips2">${x.note ? `<span class="note">${esc(x.noteEn || x.note)}</span>` : ''}${isUnclear(x) ? `<button class="ask" data-a="ask">${ic('message-circle-question')}Ask her</button>` : ''}</div>` : ''}
-      ${gd && gd.looks ? `<p class="looks">${esc(gd.looks)}</p>` : ''}
-      ${gd && gd.pick ? `<p class="tip">${esc(gd.pick)}</p>` : ''}
-      ${lastLine(x)}
-      <div class="tools">
-        <a href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">${ic('images')}More photos</a>
-        <button data-a="photo">${ic('camera')}${photoURL[x.key] ? 'Retake' : 'My photo'}</button>
-        ${en ? '' : `<button data-a="teach">${ic('search')}Name it</button>`}
-      </div>
-    </div>
-    <button class="gotit" data-a="got"><span class="gc">${ic('check')}</span>Got it</button>
-  </article>`;
+// Clean product cutout (made from David's photo) > his photo > stock photo > icon
+const cutURL = {};
+function thumbSrc(x) { return cutURL[x.key] || photoURL[x.key] || (x.id && PHOTOS[x.id] ? 'img/' + PHOTOS[x.id].f : ''); }
+function row(g, x) {
+  const src = thumbSrc(x), d = isDone(g, x);
+  const gd = x.id && GUIDE[x.id];
+  return `<div class="it${d ? ' done' : ''}" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}" data-a="got" role="checkbox" aria-checked="${d}" tabindex="0">
+    <button class="th${cutURL[x.key] ? ' cut' : ''}" data-a="big" aria-label="Show picture of ${esc(x.line)}">${src ? `<img src="${src}" alt="" loading="lazy">` : ic(gd ? CAT_ICON[gd.cat] || 'shopping-cart' : 'search')}</button>
+    <span class="nm">${esc(x.line)}</span>
+    <span class="bx">${ic('check')}</span>
+  </div>`;
 }
+function bigView(k) {
+  let g, x; for (const gg of groups) for (const xx of gg.items) if (xx.key === k && !g) { g = gg; x = xx; }
+  if (!x) return;
+  const { en, g: gd } = itemTitle(x), own = photoURL[k], cut = cutURL[k], stock = x.id && PHOTOS[x.id] && 'img/' + PHOTOS[x.id].f;
+  const hero = cut || own || stock;
+  const real = cut ? own : (own && stock ? stock : '');
+  const q = encodeURIComponent((gd ? gd.q + ' ' : '') + x.base);
+  const d = isDone(g, x);
+  const el = $('#sheet');
+  el.innerHTML = `<div class="sh-in" data-k="${esc(k)}" data-dk="${esc(doneKey(g, x))}" role="dialog" aria-modal="true" aria-label="${esc(x.line)}">
+    <button class="x" data-a="close" aria-label="Close">${ic('x')}</button>
+    <div class="hero${cut ? ' cut' : ''}">${hero ? `<img src="${hero}" alt="">` : `<span class="noph">${ic(gd ? CAT_ICON[gd.cat] || 'shopping-cart' : 'search')}<span>No photo yet</span></span>`}</div>
+    <h2>${esc(x.line)}</h2>
+    ${en ? `<p class="en2">${esc(en)}</p>` : ''}
+    ${lastLine(x)}
+    ${gd && gd.pick ? `<p class="tip2">${esc(gd.pick)}</p>` : ''}
+    ${real ? `<figure class="real"><img src="${real}" alt=""><figcaption>${cut ? 'Your photo in the store' : 'Another photo'}</figcaption></figure>` : ''}
+    <div class="tools2">
+      ${isUnclear(x) ? `<button class="ask" data-a="ask">${ic('message-circle-question')}Ask her</button>` : ''}
+      <button data-a="photo">${ic('camera')}${own ? 'Retake photo' : 'Take photo'}</button>
+      <a href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">${ic('images')}More photos</a>
+    </div>
+    <button class="gotit${d ? ' on' : ''}" data-a="got"><span class="gc">${ic('check')}</span>${d ? 'Got it. Undo' : 'Got it'}</button>
+  </div>`;
+  el.hidden = false; document.body.classList.add('noscroll');
+  if (isUnclear(x)) prepAsk(k);
+}
+function closeSheet() { const el = $('#sheet'); if (el.hidden) return; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('noscroll'); }
 function storeName(t) { const s = STORES.find(x => x[0] === t); return s && s[2] || ''; }
 
 let animIn = false;
@@ -304,23 +322,16 @@ function renderList() {
     const items = g.items.filter(x => !x.skip && !x.checked);
     g.items.forEach(x => { if (x.skip) skipped.push(x); else if (x.checked) inNotes.push(x); });
     if (!items.length) return;
-    const todo = items.filter(x => !isDone(g, x)).map((x, i) => [x, i]).sort((p, q) => aisleOf(p[0]) - aisleOf(q[0]) || p[1] - q[1]).map(p => p[0]);
-    const doneI = items.filter(x => isDone(g, x));
+    const todo = items.filter(x => !isDone(g, x)), doneI = items.filter(x => isDone(g, x));
     total += items.length; got += doneI.length;
-    secs.push({ g, gi, todo, doneI });
+    secs.push({ g, gi, items, todo, doneI });
   });
-  let n = 0;
-  const body = secs.map(({ g, gi, todo, doneI }) => {
-    let lastA = -1;
-    const cards = todo.map(x => { const a = aisleOf(x); const head = a !== lastA && todo.length > 2 ? `<h3 class="aisle">${AISLES[a]}</h3>` : ''; lastA = a; return head + card(g, x, n++); }).join('');
-    return `<section class="store" id="s${gi}">
-      <h2 class="sh"><span>${esc(g.en || g.name || 'List')}</span>${g.en && g.name ? `<small>${esc(g.name)}</small>` : ''}<em>${todo.length ? doneI.length + ' of ' + (todo.length + doneI.length) : 'done'}</em></h2>
-      ${cards}
-      ${doneI.length ? `<div class="donebox">${doneI.map(x => `<div class="crow" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}">${ic('check', 'cc')}<span class="cname">${esc(x.base)} <small>${esc(itemTitle(x).en)}</small></span><button data-a="got" class="undo">${ic('undo-2')}Undo</button></div>`).join('')}</div>` : ''}
-    </section>`;
-  }).join('');
+  const body = secs.map(({ g, gi, items, todo, doneI }) => `<section class="store" id="s${gi}">
+      <h2 class="sh"><span>${esc(g.name || g.en || 'List')}</span><em>${todo.length ? doneI.length + ' of ' + items.length : 'done'}</em></h2>
+      <div class="rows">${items.map(x => row(g, x)).join('')}</div>
+    </section>`).join('');
   const open = secs.filter(s => s.todo.length);
-  const chips = open.length > 1 ? `<nav class="chips">${open.map(({ g, gi, todo }) => `<button data-a="jump" data-s="${gi}">${esc(g.en || g.name || 'List')} <b>${todo.length}</b></button>`).join('')}</nav>` : '';
+  const chips = open.length > 1 ? `<nav class="chips">${open.map(({ g, gi, todo }) => `<button data-a="jump" data-s="${gi}">${esc(g.name || g.en || 'List')} <b>${todo.length}</b></button>`).join('')}</nav>` : '';
   const pct = total ? Math.round(got / total * 100) : 0;
   const listDate = hist.length ? fmtDate(hist[hist.length - 1].d) : '';
   const allDone = total > 0 && got === total;
@@ -499,7 +510,8 @@ document.addEventListener('click', async e => {
   if (a === 'restore') return;
   if (a === 'photo') return pickPhoto(k);
   if (a === 'ask') return askHer(k);
-  if (a === 'got' && c.classList.contains('card')) await gotMotion(c);
+  if (a === 'big') { e.stopPropagation(); return bigView(k); }
+  if (a === 'close' || el.id === 'sheet') { if (e.target === el || a === 'close') closeSheet(); return; }
   if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
   if (a === 'got') {
     const dk = c.dataset.dk; let g, x;
@@ -508,8 +520,8 @@ document.addEventListener('click', async e => {
     const m = memOf(k); if (x.id) m.id = x.id;
     if (isDone(g, x)) { if (x.checked) { toast('Ticked in Notes'); return; } delete done[dk]; const i = m.buys.map(b => b.d).lastIndexOf(today()); if (i >= 0) m.buys.splice(i, 1); }
     else { done[dk] = 1; m.buys = (m.buys || []).filter(b => b.d !== today()); m.buys.push({ d: today(), store: x.store, line: x.line }); if (m.buys.length > 20) m.buys.shift(); if (navigator.vibrate) navigator.vibrate(15); }
-    store.set('done', done); saveMem(); render();
-    if (done[dk]) toast('Got ' + x.base, () => { const b = document.querySelector(`.crow[data-dk="${CSS.escape(dk)}"] [data-a=got]`); if (b) b.click(); });
+    store.set('done', done); saveMem(); const y = scrollY; const inSheet = !!el.closest('#sheet'); closeSheet(); render(); scrollTo(0, y);
+    if (inSheet && done[dk]) toast('Got ' + x.line);
   }
   else if (a === 'toastact') { const f = toastAct; $('#toast').hidden = true; toastAct = null; if (f) f(); }
   else if (a === 'info') { if (e.target.closest('a,button')) return; c.classList.toggle('open'); }
@@ -526,6 +538,7 @@ document.addEventListener('click', async e => {
   else if (a === 'copymiss') { try { await navigator.clipboard.writeText(el.dataset.v); toast('Copied. Paste it into the 쇼핑 note.'); } catch (err) { prompt('Copy these lines:', el.dataset.v); } }
   else if (a === 'backup') backup();
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); const r = e.target.closest && e.target.closest('.it'); if (r && (e.key === ' ' || e.key === 'Enter') && e.target === r) { e.preventDefault(); r.click(); } });
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.dataset.a === 'vpick') { const k = el.closest('[data-k]').dataset.k; memOf(k).pick = el.value.trim(); saveMem(); toast('Saved'); }
@@ -587,7 +600,7 @@ window.addEventListener('hashchange', takeIncoming);
   render();
   await loadPhotos();
   // David's trip photos ship with the app; a photo taken on the phone still wins.
-  if (typeof SEED !== 'undefined') for (const [k, u] of Object.entries(SEED.photos || {})) if (!photoURL[k]) photoURL[k] = u;
+  if (typeof SEED !== 'undefined') for (const [k, u] of Object.entries(SEED.photos || {})) { if (!photoURL[k]) photoURL[k] = u; if (photoURL[k] === u) cutURL[k] = u.replace('img/own/', 'img/cut/').replace(/\.jpg$/, '.webp'); }
   if (Object.keys(photoURL).length) render();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
