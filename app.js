@@ -155,7 +155,8 @@ let mem = store.get('mem', {});     // itemKey -> { buys:[{d,store,line}], verdi
 let hist = store.get('hist', []);   // one entry per day: { d, keys, text }
 let groups = parse(listText);
 let tab = 'list';
-const doneKey = (g, x) => g.sid + '|' + x.key;
+// Same word with different notes (나또(계란) / 나또(콩)) are separate rows, so the note is part of the tick key.
+const doneKey = (g, x) => g.sid + '|' + x.key + (x.note ? '|' + x.note : '');
 const isDone = (g, x) => x.checked || !!done[doneKey(g, x)];
 
 function takeIncoming() {
@@ -276,8 +277,8 @@ function row(g, x) {
     <span class="bx">${ic('check')}</span>
   </div>`;
 }
-function bigView(k) {
-  let g, x; for (const gg of groups) for (const xx of gg.items) if (xx.key === k && !g) { g = gg; x = xx; }
+function bigView(k, dk) {
+  let g, x; for (const gg of groups) for (const xx of gg.items) if (xx.key === k && (!dk || doneKey(gg, xx) === dk) && !g) { g = gg; x = xx; }
   if (!x) return;
   const { en, g: gd } = itemTitle(x), own = photoURL[k], cut = cutURL[k], stock = x.id && PHOTOS[x.id] && 'img/' + PHOTOS[x.id].f;
   const hero = cut || own || stock;
@@ -510,7 +511,7 @@ document.addEventListener('click', async e => {
   if (a === 'restore') return;
   if (a === 'photo') return pickPhoto(k);
   if (a === 'ask') return askHer(k);
-  if (a === 'big') { e.stopPropagation(); return bigView(k); }
+  if (a === 'big') { e.stopPropagation(); return bigView(k, c.dataset.dk); }
   if (a === 'close' || el.id === 'sheet') { if (e.target === el || a === 'close') closeSheet(); return; }
   if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
   if (a === 'got') {
