@@ -577,14 +577,18 @@ window.addEventListener('hashchange', takeIncoming);
 (async () => {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (typeof SEED !== 'undefined' && !store.get('seed:' + SEED.id, false)) {
-    for (const [k, id, st] of SEED.items) { const m = memOf(k); if (id) m.id = id; if (!m.buys.some(b => b.d === SEED.d)) m.buys.unshift({ d: SEED.d, store: st }); if (!m.verdict) m.verdict = { ok: true, note: '', d: SEED.d }; if (SEED.picks[k] && !m.pick) m.pick = SEED.picks[k]; }
-    saveMem(); store.set('seed:' + SEED.id, true);
+    for (const [k, id, st] of SEED.items) { const m = memOf(k); if (id) m.id = id; if (!m.buys.some(b => b.d === SEED.d)) m.buys.unshift({ d: SEED.d, store: st }); if (!m.verdict) m.verdict = { ok: true, note: '', d: SEED.d }; }
+    store.set('seed:' + SEED.id, true);
   }
+  if (typeof SEED !== 'undefined') { for (const [k, b] of Object.entries(SEED.picks || {})) { const m = memOf(k); if (!m.pick) m.pick = b; } saveMem(); }
   animIn = true;
   setTimeout(prepBackup, 1500);
   takeIncoming();
   render();
-  await loadPhotos(); if (Object.keys(photoURL).length) render();
+  await loadPhotos();
+  // David's trip photos ship with the app; a photo taken on the phone still wins.
+  if (typeof SEED !== 'undefined') for (const [k, u] of Object.entries(SEED.photos || {})) if (!photoURL[k]) photoURL[k] = u;
+  if (Object.keys(photoURL).length) render();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 window.__grab = { parse, matchItem, translateNote };
