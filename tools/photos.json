@@ -1,0 +1,702 @@
+{
+ "bokchoy": {
+  "f": "bokchoy.jpg",
+  "t": "File:Brassica rapa var. chinensis (leaf).jpg",
+  "by": "おむこさん志望",
+  "lic": "CC BY 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Brassica_rapa_var._chinensis_(leaf).jpg"
+ },
+ "perilla": {
+  "f": "perilla.jpg",
+  "t": "File:Perilla leaves 2.jpg",
+  "by": "Sous Chef",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Perilla_leaves_2.jpg"
+ },
+ "soysprout": {
+  "f": "soysprout.jpg",
+  "t": "File:Kongnamul(soybean sprouts).jpg",
+  "by": "milivanily",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kongnamul(soybean_sprouts).jpg"
+ },
+ "mungsprout": {
+  "f": "mungsprout.jpg",
+  "t": "File:Mung bean sprouts, close-up.jpg",
+  "by": "pics_pd",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mung_bean_sprouts,_close-up.jpg"
+ },
+ "ginger": {
+  "f": "ginger.jpg",
+  "t": "File:Fresh ginger rhizome 01.jpg",
+  "by": "Friday musa",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fresh_ginger_rhizome_01.jpg",
+  "q": "q:ginger rhizome"
+ },
+ "garlic": {
+  "f": "garlic.jpg",
+  "t": "File:Peeled garlic cloves🧄.jpg",
+  "by": "Fumikas Sagisavas",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Peeled_garlic_cloves%F0%9F%A7%84.jpg"
+ },
+ "onion": {
+  "f": "onion.jpg",
+  "t": "File:Yellow onions vegetables.jpg",
+  "by": "Jon Sullivan",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Yellow_onions_vegetables.jpg"
+ },
+ "cucumber": {
+  "f": "cucumber.jpg",
+  "t": "File:Persian cucumbers.jpg",
+  "by": "Eric Polk",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Persian_cucumbers.jpg"
+ },
+ "mushroom": {
+  "f": "mushroom.jpg",
+  "t": "File:Fresh shiitake mushrooms.jpg",
+  "by": "Fumikas Sagisavas",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fresh_shiitake_mushrooms.jpg"
+ },
+ "broccoli": {
+  "f": "broccoli.jpg",
+  "t": "File:Broccoli and cross section edit.jpg",
+  "by": "Fir0002",
+  "lic": "GFDL 1.2",
+  "page": "https://commons.wikimedia.org/wiki/File:Broccoli_and_cross_section_edit.jpg"
+ },
+ "spinach": {
+  "f": "spinach.jpg",
+  "t": "File:Fresh Spinach leaves.jpg",
+  "by": "Charipearl",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fresh_Spinach_leaves.jpg",
+  "q": "q:spinach leaves bunch"
+ },
+ "radish": {
+  "f": "radish.jpg",
+  "t": "File:Korean radish (mu).jpg",
+  "by": "중소기업청",
+  "lic": "CC BY-SA 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_radish_(mu).jpg"
+ },
+ "potato": {
+  "f": "potato.jpg",
+  "t": "File:Solanum tuberosum Red Scarlett20170523 7825.jpg",
+  "by": "Bff",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Solanum_tuberosum_Red_Scarlett20170523_7825.jpg"
+ },
+ "carrot": {
+  "f": "carrot.jpg",
+  "t": "File:Carrots of many colors.jpg",
+  "by": "Stephen Ausmus",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Carrots_of_many_colors.jpg"
+ },
+ "chive": {
+  "f": "chive.jpg",
+  "t": "File:Garlic chives yellow.jpg",
+  "by": "Fumikas Sagisavas",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Garlic_chives_yellow.jpg"
+ },
+ "sweetpotato": {
+  "f": "sweetpotato.jpg",
+  "t": "File:Sweet potato sprouting slips.jpg",
+  "by": "Geo Lightspeed7",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sweet_potato_sprouting_slips.jpg",
+  "q": "q:sweet potatoes tubers"
+ },
+ "chili": {
+  "f": "chili.jpg",
+  "t": "File:Korean chili pepper drying.jpg",
+  "by": "Perplexing",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_chili_pepper_drying.jpg"
+ },
+ "lettuce": {
+  "f": "lettuce.jpg",
+  "t": "File:Red leaf lettuce J1.JPG",
+  "by": "Jamain",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_leaf_lettuce_J1.JPG"
+ },
+ "salad": {
+  "f": "salad.jpg",
+  "t": "File:Salad of mixed greens - Massachusetts.jpg",
+  "by": "Daderot",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Salad_of_mixed_greens_-_Massachusetts.jpg",
+  "q": "q:mixed salad greens"
+ },
+ "banana": {
+  "f": "banana.jpg",
+  "t": "File:Bananas on black background 02.jpg",
+  "by": "Krzysztof Golik",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bananas_on_black_background_02.jpg"
+ },
+ "strawberry": {
+  "f": "strawberry.jpg",
+  "t": "File:Still life with strawberries in a crystal bowl.jpg",
+  "by": "W.carter",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Still_life_with_strawberries_in_a_crystal_bowl.jpg"
+ },
+ "orange": {
+  "f": "orange.jpg",
+  "t": "File:Cara Cara Navel oranges for sale at Giant.jpg",
+  "by": "Ser Amantio di Nicolao",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cara_Cara_Navel_oranges_for_sale_at_Giant.jpg"
+ },
+ "mandarin": {
+  "f": "mandarin.jpg",
+  "t": "File:Mandarin Oranges (Citrus Reticulata).jpg",
+  "by": "Joe Ravi",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mandarin_Oranges_(Citrus_Reticulata).jpg"
+ },
+ "apple": {
+  "f": "apple.jpg",
+  "t": "File:Fuji Apples (126311895).jpeg",
+  "by": "Thomasrive",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fuji_Apples_(126311895).jpeg"
+ },
+ "pear": {
+  "f": "pear.jpg",
+  "t": "File:Nashi pear (shinko).jpg",
+  "by": "Hisagi at Japanese Wikipedia / 氷鷺 / Iceheron",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nashi_pear_(shinko).jpg",
+  "q": "q:nashi pear fruit"
+ },
+ "melon": {
+  "f": "melon.jpg",
+  "t": "File:Cantaloupe Melon cross section.png",
+  "by": "Sangfroid",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Cantaloupe_Melon_cross_section.png"
+ },
+ "grape": {
+  "f": "grape.jpg",
+  "t": "File:Wine grapes03.jpg",
+  "by": "Fir0002",
+  "lic": "GFDL 1.2",
+  "page": "https://commons.wikimedia.org/wiki/File:Wine_grapes03.jpg"
+ },
+ "avocado": {
+  "f": "avocado.jpg",
+  "t": "File:Avocado Hass - single and halved.jpg",
+  "by": "Ivar Leidus",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg"
+ },
+ "tomato": {
+  "f": "tomato.jpg",
+  "t": "File:Yellow cherry tomatoes.jpg",
+  "by": "Ivar Leidus",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yellow_cherry_tomatoes.jpg"
+ },
+ "corn_fresh": {
+  "f": "corn_fresh.jpg",
+  "t": "File:Air fried corn-on-the-cob (United States).jpg",
+  "by": "NeoBatfreak",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Air_fried_corn-on-the-cob_(United_States).jpg"
+ },
+ "shabubeef": {
+  "f": "shabubeef.jpg",
+  "t": "File:HK SKD TKO 寶琳 Po Lam 新都城中心商場 Metro City Plaza MCP Two Central mall 日牛涮涮鍋專門店 Nichigyu Shabu Shabu & Sukiyaki Restaurant buffet hotpot lunch December 2022 Px3 Beef slices 02.jpg",
+  "by": "AASJAJDHagb HUYING",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HK_SKD_TKO_%E5%AF%B6%E7%90%B3_Po_Lam_%E6%96%B0%E9%83%BD%E5%9F%8E%E4%B8%AD%E5%BF%83%E5%95%86%E5%A0%B4_Metro_City_Plaza_MCP_Two_Central_mall_%E6%97%A5%E7%89%9B%E6%B6%AE%E6%B6%AE%E9%8D%8B%E5%B0%88%E9%96%80%E5%BA%97_Nichigyu_Shabu_Shabu_%26_Sukiyaki_Restaurant_buffet_hotpot_lunch_December_2022_Px3_Beef_slices_02.jpg"
+ },
+ "bulgogibeef": {
+  "f": "bulgogibeef.jpg",
+  "t": "File:Bulgogi (Marinated beef. Served with rice) - Kogi 2023-09-11.jpg",
+  "by": "Andy Li",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bulgogi_(Marinated_beef._Served_with_rice)_-_Kogi_2023-09-11.jpg"
+ },
+ "galbi": {
+  "f": "galbi.jpg",
+  "t": "File:Korean BBQ-LA Galbi-01.jpg",
+  "by": "SauceSupreme",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_BBQ-LA_Galbi-01.jpg"
+ },
+ "groundbeef": {
+  "f": "groundbeef.jpg",
+  "t": "File:Ground beef.JPG",
+  "by": "Saloca",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ground_beef.JPG"
+ },
+ "porkbelly": {
+  "f": "porkbelly.jpg",
+  "t": "File:蒜泥白肉 Sliced Belly Pork and Cucumber Rolls with Garlic Sauce.jpg",
+  "by": "Alpha",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E8%92%9C%E6%B3%A5%E7%99%BD%E8%82%89_Sliced_Belly_Pork_and_Cucumber_Rolls_with_Garlic_Sauce.jpg"
+ },
+ "beef": {
+  "f": "beef.jpg",
+  "t": "File:Beef Meat.jpg",
+  "by": "Similitude01",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Beef_Meat.jpg"
+ },
+ "pork": {
+  "f": "pork.jpg",
+  "t": "File:Pork Shoulder picnic roast.jpg",
+  "by": "Mark Miller",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pork_Shoulder_picnic_roast.jpg"
+ },
+ "chicken": {
+  "f": "chicken.jpg",
+  "t": "File:Raw chicken thighs.jpg",
+  "by": "gran",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Raw_chicken_thighs.jpg"
+ },
+ "ham": {
+  "f": "ham.jpg",
+  "t": "File:Sliced cooked ham.jpg",
+  "by": "Anna.Massini",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sliced_cooked_ham.jpg"
+ },
+ "sausage": {
+  "f": "sausage.jpg",
+  "t": "File:02021 0547 (3) Breakfast, Vienna sausages.jpg",
+  "by": "Silar",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:02021_0547_(3)_Breakfast,_Vienna_sausages.jpg"
+ },
+ "spam": {
+  "f": "spam.jpg",
+  "t": "File:Can of Spam on a log.jpg",
+  "by": "Brennen Bearnes",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Can_of_Spam_on_a_log.jpg"
+ },
+ "samgyetang": {
+  "f": "samgyetang.jpg",
+  "t": "File:Jeju-do samgyetang with abalone 05.jpg",
+  "by": "채지형 (Chae Ji-hyung)",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jeju-do_samgyetang_with_abalone_05.jpg"
+ },
+ "ikura": {
+  "f": "ikura.jpg",
+  "t": "File:Ikura (salmon roe) Gunkanmaki.jpg",
+  "by": "Zheng Zhou",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ikura_(salmon_roe)_Gunkanmaki.jpg"
+ },
+ "spicytuna": {
+  "f": "spicytuna.jpg",
+  "t": "File:Crunchy Spicy Tuna, big eye tuna, shiso panko, togarashi ($21) (32807112472).jpg",
+  "by": "Lou Stejskal",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Crunchy_Spicy_Tuna,_big_eye_tuna,_shiso_panko,_togarashi_($21)_(32807112472).jpg"
+ },
+ "fishcake": {
+  "f": "fishcake.jpg",
+  "t": "File:Korea fish cake soup-Eomuk-Tang 어묵탕- (6768498759).jpg",
+  "by": "Chloe Lim from Seoul, South Korea",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korea_fish_cake_soup-Eomuk-Tang_%EC%96%B4%EB%AC%B5%ED%83%95-_(6768498759).jpg"
+ },
+ "miyeok": {
+  "f": "miyeok.jpg",
+  "t": "File:WAKAME en séchage.jpg",
+  "by": "Captaindjo",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WAKAME_en_s%C3%A9chage.jpg"
+ },
+ "salmon": {
+  "f": "salmon.jpg",
+  "t": "File:Grilled plated salmon fillet (cropped).jpg",
+  "by": "DanaTentis",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_plated_salmon_fillet_(cropped).jpg"
+ },
+ "mackerel": {
+  "f": "mackerel.jpg",
+  "t": "File:Aylaa( Mackerel fish).jpg",
+  "by": "Pragathi. BH",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aylaa(_Mackerel_fish).jpg"
+ },
+ "anchovy": {
+  "f": "anchovy.jpg",
+  "t": "File:Dried anchovies.jpg",
+  "by": "myllissa",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dried_anchovies.jpg"
+ },
+ "eggs": {
+  "f": "eggs.jpg",
+  "t": "File:Egg cartons with chicken eggs 03.jpg",
+  "by": "Krzysztof Golik",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Egg_cartons_with_chicken_eggs_03.jpg"
+ },
+ "kimchi": {
+  "f": "kimchi.jpg",
+  "t": "File:Kimchi jars.jpg",
+  "by": "Madison Scott-Clary from Loveland, USA",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kimchi_jars.jpg"
+ },
+ "natto": {
+  "f": "natto.jpg",
+  "t": "File:Natto mixed.jpg",
+  "by": "User:Gleam",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Natto_mixed.jpg"
+ },
+ "yogurt": {
+  "f": "yogurt.jpg",
+  "t": "File:Yogurt fruit bowl.jpg",
+  "by": "Jumbocombo0811",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yogurt_fruit_bowl.jpg"
+ },
+ "milk": {
+  "f": "milk.jpg",
+  "t": "File:Milk jug MET 258991.jpg",
+  "by": "Creator:C. G. K.",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Milk_jug_MET_258991.jpg"
+ },
+ "cheese": {
+  "f": "cheese.jpg",
+  "t": "File:Gouda cheese slices.jpg",
+  "by": "CNEcija12345",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Gouda_cheese_slices.jpg"
+ },
+ "mozzarella": {
+  "f": "mozzarella.jpg",
+  "t": "File:2020-11-04 21 54 30 A package of Tropical Low Moisture Part Skim Fancy Shredded Mozzarella Natural Cheese at the Ramada by Wyndham in Rochelle Park Township, Bergen County, New Jersey.jpg",
+  "by": "Famartin",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2020-11-04_21_54_30_A_package_of_Tropical_Low_Moisture_Part_Skim_Fancy_Shredded_Mozzarella_Natural_Cheese_at_the_Ramada_by_Wyndham_in_Rochelle_Park_Township,_Bergen_County,_New_Jersey.jpg"
+ },
+ "butter": {
+  "f": "butter.jpg",
+  "t": "File:Block of butter 20200928 080156.jpg",
+  "by": "Salicyna",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Block_of_butter_20200928_080156.jpg",
+  "q": "q:butter block"
+ },
+ "danmuji": {
+  "f": "danmuji.jpg",
+  "t": "File:Chunjang danmuji yangpa kimchi.jpg",
+  "by": "chomjong",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chunjang_danmuji_yangpa_kimchi.jpg"
+ },
+ "yubu": {
+  "f": "yubu.jpg",
+  "t": "File:Kantofu Inarizushi.jpg",
+  "by": "Ocdp",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kantofu_Inarizushi.jpg"
+ },
+ "gari": {
+  "f": "gari.jpg",
+  "t": "File:Gari (Pickled sushi ginger).jpg",
+  "by": "CNEcija12345",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Gari_(Pickled_sushi_ginger).jpg"
+ },
+ "corn_frozen": {
+  "f": "corn_frozen.jpg",
+  "t": "File:Corn kernels ready to be frozen.jpg",
+  "by": "Nutrition, Food Safety & Health",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Corn_kernels_ready_to_be_frozen.jpg"
+ },
+ "kimbap_tj": {
+  "f": "kimbap_tj.jpg",
+  "t": "File:Fishcake Kimbap -koreanfood (16827948540).jpg",
+  "by": "Arnold Gatilao from Oakland, CA, USA",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fishcake_Kimbap_-koreanfood_(16827948540).jpg"
+ },
+ "tteokgalbi": {
+  "f": "tteokgalbi.jpg",
+  "t": "File:Korean.cuisine-Tteokgalbi-01.jpg",
+  "by": "by Rhett Sutphin",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean.cuisine-Tteokgalbi-01.jpg"
+ },
+ "cheesecutlet": {
+  "f": "cheesecutlet.jpg",
+  "t": "File:Tonkatsu of Kimukatsu.jpg",
+  "by": "Minseong Kim",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tonkatsu_of_Kimukatsu.jpg"
+ },
+ "bungeoppang": {
+  "f": "bungeoppang.jpg",
+  "t": "File:Bungeoppang-01.jpg",
+  "by": "Siqbal at en.wikipedia",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Bungeoppang-01.jpg"
+ },
+ "sesameoil": {
+  "f": "sesameoil.jpg",
+  "t": "File:Sesame-oil.jpg",
+  "by": "Adam Engelhart",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sesame-oil.jpg"
+ },
+ "gochujang": {
+  "f": "gochujang.jpg",
+  "t": "File:Kimchi and Gochujang by johl.jpg",
+  "by": "johl",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kimchi_and_Gochujang_by_johl.jpg"
+ },
+ "doenjang": {
+  "f": "doenjang.jpg",
+  "t": "File:Doenjang (cropped).jpg",
+  "by": "국립국어원",
+  "lic": "CC BY-SA 2.0 kr",
+  "page": "https://commons.wikimedia.org/wiki/File:Doenjang_(cropped).jpg"
+ },
+ "gochugaru": {
+  "f": "gochugaru.jpg",
+  "t": "File:Gochugaru.jpg",
+  "by": "Stacy Spensley",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Gochugaru.jpg"
+ },
+ "ketchup": {
+  "f": "ketchup.jpg",
+  "t": "File:Ketchup bottle over some grass.jpg",
+  "by": "Aykhan Zayedzadeh",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ketchup_bottle_over_some_grass.jpg"
+ },
+ "jam": {
+  "f": "jam.jpg",
+  "t": "File:Exploding Strawberry Jar.JPG",
+  "by": "Hughespr",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Exploding_Strawberry_Jar.JPG"
+ },
+ "nabebase": {
+  "f": "nabebase.jpg",
+  "t": "File:Crab Nabe Hot Pot (21746999300).jpg",
+  "by": "Nishimuraya Kinosaki Onsen",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Crab_Nabe_Hot_Pot_(21746999300).jpg"
+ },
+ "hayashi": {
+  "f": "hayashi.jpg",
+  "t": "File:Hayashi rice.jpg",
+  "by": "Hiratake at Japanese Wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hayashi_rice.jpg"
+ },
+ "pancake": {
+  "f": "pancake.jpg",
+  "t": "File:Healthy Protein based Pancake Mix - Prolicious.jpg",
+  "by": "Prolicious",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Healthy_Protein_based_Pancake_Mix_-_Prolicious.jpg"
+ },
+ "hotteok": {
+  "f": "hotteok.jpg",
+  "t": "File:Korean snack-Hotteok-01.jpg",
+  "by": "by yearofeats",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_snack-Hotteok-01.jpg"
+ },
+ "sujebi": {
+  "f": "sujebi.jpg",
+  "t": "File:Korean.cuisine-Sujebi-01.jpg",
+  "by": "Steve Longus",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean.cuisine-Sujebi-01.jpg"
+ },
+ "udon_kitsune": {
+  "f": "udon_kitsune.jpg",
+  "t": "File:Kitsune Udon.jpg",
+  "by": "Kykk wiki",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kitsune_Udon.jpg"
+ },
+ "ramen": {
+  "f": "ramen.jpg",
+  "t": "File:Nongshim Shin Ramyun 20210529 001.jpg",
+  "by": "Mobius6",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nongshim_Shin_Ramyun_20210529_001.jpg"
+ },
+ "glassnoodle": {
+  "f": "glassnoodle.jpg",
+  "t": "File:Dangmyeon.jpg",
+  "by": "국립국어원",
+  "lic": "CC BY-SA 2.0 kr",
+  "page": "https://commons.wikimedia.org/wiki/File:Dangmyeon.jpg"
+ },
+ "ricecake": {
+  "f": "ricecake.jpg",
+  "t": "File:Korean rice cake (tteokbokki).jpg",
+  "by": "Fumikas Sagisavas",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_rice_cake_(tteokbokki).jpg"
+ },
+ "rice": {
+  "f": "rice.jpg",
+  "t": "File:Short-grain rice (japonica).jpg",
+  "by": "ch1310",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Short-grain_rice_(japonica).jpg",
+  "q": "q:japonica rice grains"
+ },
+ "hetbahn": {
+  "f": "hetbahn.jpg",
+  "t": "File:Instant rice.jpg",
+  "by": "Hyeon-Jeong Suk",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Instant_rice.jpg"
+ },
+ "bread": {
+  "f": "bread.jpg",
+  "t": "File:Japanese Milk Bread.jpg",
+  "by": "ChrisHamby",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_Milk_Bread.jpg"
+ },
+ "tortilla": {
+  "f": "tortilla.jpg",
+  "t": "File:Stacks of corn tortillas and flour tortillas and a large flour tortilla, top view.jpg",
+  "by": "Vigilantcosmicpenguin",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Stacks_of_corn_tortillas_and_flour_tortillas_and_a_large_flour_tortilla,_top_view.jpg"
+ },
+ "mirin": {
+  "f": "mirin.jpg",
+  "t": "File:Japanese Mirin.JPG",
+  "by": "KVDP at English Wikipedia",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_Mirin.JPG"
+ },
+ "ricecracker": {
+  "f": "ricecracker.jpg",
+  "t": "File:Cheddar cheese and Japanese rice crackers with black sesame and soy sauce - Massachusetts.jpg",
+  "by": "Daderot",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheddar_cheese_and_Japanese_rice_crackers_with_black_sesame_and_soy_sauce_-_Massachusetts.jpg"
+ },
+ "bananakick": {
+  "f": "bananakick.jpg",
+  "t": "File:Banana Kick 20201201 001.jpg",
+  "by": "Mobius6",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Banana_Kick_20201201_001.jpg"
+ },
+ "saeukkang": {
+  "f": "saeukkang.jpg",
+  "t": "File:Shrimp Crackers (Taiwan).jpg",
+  "by": "Ralff Nestor Nacor",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shrimp_Crackers_(Taiwan).jpg"
+ },
+ "papertowel": {
+  "f": "papertowel.jpg",
+  "t": "File:Roll of Paper Towels.jpg",
+  "by": "MrBeastRapper",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Roll_of_Paper_Towels.jpg"
+ },
+ "shampoo": {
+  "f": "shampoo.jpg",
+  "t": "File:Dove shampoo bottle in black background.jpg",
+  "by": "Ranjima np",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dove_shampoo_bottle_in_black_background.jpg"
+ },
+ "minitote": {
+  "f": "minitote.jpg",
+  "t": "File:Tote bag-making 18.jpg",
+  "by": "Aminwa 21",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tote_bag-making_18.jpg"
+ },
+ "tuna": {
+  "f": "tuna.jpg",
+  "t": "File:Kooddoo canned tuna.jpeg",
+  "by": "User:CRC43",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kooddoo_canned_tuna.jpeg",
+  "q": "q:canned tuna"
+ },
+ "gim": {
+  "f": "gim.jpg",
+  "t": "File:Korean seaweed Gim.jpg",
+  "by": "Startandstar",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_seaweed_Gim.jpg",
+  "q": "q:gim seaweed"
+ },
+ "dumpling": {
+  "f": "dumpling.jpg",
+  "t": "File:Korean mandu dumplings.jpg",
+  "by": "Piotrus",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_mandu_dumplings.jpg",
+  "q": "q:mandu dumplings"
+ },
+ "curry_adult": {
+  "f": "curry_adult.jpg",
+  "t": "File:Curry Roux blocks 01.jpg",
+  "by": "Motokoka",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Curry_Roux_blocks_01.jpg",
+  "q": "q:Japanese curry roux"
+ },
+ "myeongran": {
+  "f": "myeongran.jpg",
+  "t": "File:Myeongnanjeot (pollock roe) 4.jpg",
+  "by": "맛객",
+  "lic": "CC BY 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Myeongnanjeot_(pollock_roe)_4.jpg",
+  "q": "q:pollock roe"
+ },
+ "bananamilk": {
+  "f": "bananamilk.jpg",
+  "t": "File:Binggrae Banana Flavored Milk 03.jpg",
+  "by": "KOREA.NET",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Binggrae_Banana_Flavored_Milk_03.jpg",
+  "q": "q:banana milk Binggrae"
+ },
+ "tonkatsu": {
+  "f": "tonkatsu.jpg",
+  "t": "File:Tonkatsu of Kimukatsu.jpg",
+  "by": "Minseong Kim",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tonkatsu_of_Kimukatsu.jpg",
+  "q": "q:tonkatsu"
+ }
+}
