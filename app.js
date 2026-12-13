@@ -240,25 +240,29 @@ function picHTML(x) {
 
 function card(g, x) {
   const { en, g: gd } = itemTitle(x);
-  const dn = isDone(g, x);
   const lb = lastBuy(x.key), v = mem[x.key] && mem[x.key].verdict;
   const q = encodeURIComponent((gd ? gd.q + ' ' : '') + x.base);
   let last = '';
-  if (lb || v) {
-    last = `<div class="last">${lb ? `Last time: ${fmtDate(lb.d)}${lb.store ? ' · ' + esc(storeName(lb.store)) : ''}` : ''}${v ? ` <span class="${v.ok ? 'ok' : 'bad'}">${v.ok ? '✓ she said right' : '✗ wrong' + (v.note ? ': ' + esc(v.note) : '')}</span>` : ''}</div>`;
-  }
-  return `<article class="card${dn ? ' done' : ''}" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}">
-    <button class="pic" data-a="photo" aria-label="Your photo of ${esc(x.base)}">${picHTML(x)}${photoURL[x.key] ? '<span class="mine">yours</span>' : '<span class="cam">📷</span>'}</button>
-    <div class="body">
-      <div class="ko">${esc(x.base)}${x.qty ? ` <span class="qty">×${esc(x.qty)}</span>` : ''}</div>
-      ${en ? `<div class="en">${esc(en)}</div>` : `<div class="en unk">Not in the guide yet · <button class="link" data-a="teach">name it</button></div>`}
-      ${x.note ? `<div class="note"><b>Her note:</b> ${esc(x.note)}${x.noteEn ? ` <span class="noteen">(${esc(x.noteEn)})</span>` : ''}</div>` : ''}
+  if (v) last = `<div class="last ${v.ok ? 'ok' : 'bad'}">${v.ok ? '✓ Last time was right' : '✗ Last time wrong' + (v.note ? ': ' + esc(v.note) : '')}</div>`;
+  else if (lb) last = `<div class="last">Bought ${fmtDate(lb.d)}</div>`;
+  return `<article class="card" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}">
+    <button class="pic" data-a="info" aria-label="Show details for ${esc(x.base)}">${picHTML(x)}${photoURL[x.key] ? '<span class="mine">yours</span>' : ''}</button>
+    <button class="body" data-a="info" aria-expanded="false">
+      <span class="ko">${esc(x.base)}${x.qty ? ` <span class="qty">×${esc(x.qty)}</span>` : ''}</span>
+      <span class="en${en ? '' : ' unk'}">${en ? esc(en) : 'Not in the guide yet'}</span>
+      ${x.note ? `<span class="note">${esc(x.noteEn || x.note)}</span>` : ''}
       ${last}
-      ${gd && gd.looks ? `<p class="looks">${esc(gd.looks)}</p>` : ''}
+    </button>
+    <button class="tick" data-a="got" aria-label="Got ${esc(x.base)}"><span>✓</span></button>
+    <div class="info">
+      ${x.note && x.noteEn ? `<p class="small">Her note: ${esc(x.note)}</p>` : ''}
+      ${gd && gd.looks ? `<p>${esc(gd.looks)}</p>` : ''}
       ${gd && gd.pick ? `<p class="tip">${esc(gd.pick)}</p>` : ''}
-      <div class="acts">
-        <button class="got" data-a="got">${dn ? 'Undo' : 'Got it'}</button>
-        <a class="mp" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">More photos</a>
+      ${lb ? `<p class="small">Last bought ${fmtDate(lb.d)}${lb.store ? ' at ' + esc(storeName(lb.store)) : ''}.</p>` : ''}
+      <div class="row">
+        <a class="btn" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">More photos</a>
+        <button data-a="photo">📷 My photo</button>
+        ${en ? '' : '<button data-a="teach">Name it</button>'}
       </div>
     </div></article>`;
 }
@@ -271,27 +275,30 @@ function renderList() {
       ${pasteBox()}
       <p class="small"><button class="link" data-a="setup">Set up the one-tap shortcut</button></p></section>`;
   }
-  let total = 0, got = 0;
-  const secs = groups.map((g, gi) => {
-    const live = g.items.filter(x => !x.skip && !x.checked);
-    const inNotes = g.items.filter(x => !x.skip && x.checked);
-    const skipped = g.items.filter(x => x.skip);
-    live.forEach(x => { total++; if (isDone(g, x)) got++; });
-    const left = live.filter(x => !isDone(g, x)).length;
-    return `<section class="store" id="s${gi}">
-      <h2><span>${esc(g.en || g.name || 'List')}</span>${g.en && g.name ? `<small>${esc(g.name)}</small>` : ''}<em>${live.length ? (left ? left + ' left' : 'done ✓') : 'nothing to buy'}</em></h2>
-      ${live.map(x => card(g, x)).join('')}
-      ${skipped.length ? `<p class="skipped">She wrote "no" (skip): ${skipped.map(x => esc(x.base)).join(', ')}</p>` : ''}
-      ${inNotes.length ? `<details class="innotes"><summary>Already ticked in Notes (${inNotes.length})</summary><ul>${inNotes.map(x => `<li>${esc(x.base)} <span>${esc(itemTitle(x).en)}</span></li>`).join('')}</ul></details>` : ''}
-    </section>`;
-  }).join('');
-  const chips = groups.length > 1 ? `<nav class="chips">${groups.map((g, gi) => { const n = g.items.filter(x => !x.skip && !x.checked && !isDone(g, x)).length; return `<button data-a="jump" data-s="${gi}">${esc(g.en || g.name || 'List')}${n ? ` <b>${n}</b>` : ' ✓'}</button>`; }).join('')}</nav>` : '';
+  let total = 0, got = 0; const cart = [], inNotes = [], skipped = [];
+  const live = groups.map((g, gi) => {
+    const items = g.items.filter(x => !x.skip && !x.checked);
+    g.items.forEach(x => { if (x.skip) skipped.push(x); else if (x.checked) inNotes.push(x); });
+    items.forEach(x => { total++; if (isDone(g, x)) { got++; cart.push([g, x]); } });
+    return { g, gi, todo: items.filter(x => !isDone(g, x)) };
+  });
+  const open = live.filter(s => s.todo.length);
+  const secs = open.map(({ g, gi, todo }) => `<section class="store" id="s${gi}">
+      <h2><span>${esc(g.en || g.name || 'List')}</span>${g.en && g.name ? `<small>${esc(g.name)}</small>` : ''}<em>${todo.length}</em></h2>
+      ${todo.map(x => card(g, x)).join('')}</section>`).join('');
+  const chips = open.length > 1 ? `<nav class="chips">${open.map(({ g, gi, todo }) => `<button data-a="jump" data-s="${gi}">${esc(g.en || g.name || 'List')} <b>${todo.length}</b></button>`).join('')}</nav>` : '';
   const pct = total ? Math.round(got / total * 100) : 0;
   const listDate = hist.length ? fmtDate(hist[hist.length - 1].d) : '';
-  return `<div class="stick"><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${total === 0 ? 'Nothing left to buy' : got === total ? 'All done' : got + ' of ' + total}</b></div>${chips}</div>
-    ${backupNag()}${secs}
+  const allDone = total > 0 && got === total;
+  const doneBox = allDone ? `<section class="alldone"><div class="big-check">✓</div><h2>All done</h2><p>Everything is in the cart.</p></section>` : total === 0 ? `<section class="alldone"><h2>Nothing left to buy</h2><p>Every line in the 쇼핑 note is ticked.</p></section>` : '';
+  const cartBox = cart.length ? `<section class="cart"><h3>In the cart · ${cart.length}</h3>${cart.map(([g, x]) => `<div class="crow" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}"><span class="cname">${esc(x.base)} <small>${esc(itemTitle(x).en)}</small></span><button data-a="got" class="undo">Undo</button></div>`).join('')}</section>` : '';
+  return `<div class="stick"><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${total ? (allDone ? 'Done' : (total - got) + ' to go') : '—'}</b></div>${chips}</div>
+    ${doneBox}${secs}${cartBox}
     <div class="finish">
-      ${got || groups.some(g => g.items.some(x => x.checked)) ? `<button class="big" data-a="review">Home? Ask if it was right</button>` : ''}
+      ${got || inNotes.length ? `<button class="big${allDone ? '' : ' quiet'}" data-a="review">Home? Ask if it was right</button>` : ''}
+      ${inNotes.length || skipped.length ? `<details class="innotes"><summary>Not on today's run (${inNotes.length + skipped.length})</summary>
+        ${inNotes.length ? `<p>Already ticked in Notes: ${inNotes.map(x => esc(x.base)).join(', ')}</p>` : ''}
+        ${skipped.length ? `<p>She wrote "no": ${skipped.map(x => esc(x.base)).join(', ')}</p>` : ''}</details>` : ''}
       <p class="small">List from Notes${listDate ? ', ' + listDate : ''}. <button class="link" data-a="paste">Paste a list instead</button></p>
     </div>`;
 }
@@ -314,7 +321,7 @@ function renderReview() {
   const bought = [];
   groups.forEach(g => g.items.forEach(x => { if (!x.skip && (done[doneKey(g, x)] || x.checked)) bought.push(x); }));
   const uniq = [...new Map(bought.map(x => [x.key, x])).values()];
-  return `<section class="review"><h2>Was it right?</h2>
+  return `${backupNag()}<section class="review"><h2>Was it right?</h2>
     <p class="small">Show her what you bought. One tap each; you'll see it next time the same thing is on the list.</p>
     ${uniq.length ? uniq.map(x => {
       const v = mem[x.key] && mem[x.key].verdict && mem[x.key].verdict.d === today() ? mem[x.key].verdict : null;
@@ -392,14 +399,25 @@ function renderSetup() {
     <button class="big" data-a="tab" data-t="more">Done</button></section>`;
 }
 
+let wake = null;
+async function keepAwake() {
+  try {
+    const want = tab === 'list' && groups.length && document.visibilityState === 'visible';
+    if (want && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    else if (!want && wake) { wake.release(); wake = null; }
+  } catch (err) { wake = null; }
+}
+document.addEventListener('visibilitychange', keepAwake);
 function render() {
+  setTimeout(keepAwake, 0);
   const v = { list: renderList, review: renderReview, dinners: renderDinners, more: renderMore, setup: renderSetup }[tab]();
   $('#main').innerHTML = v;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab || (tab === 'review' && b.dataset.t === 'list') || (tab === 'setup' && b.dataset.t === 'more') ? 'page' : 'false'));
 }
 
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+let toastAct = null;
+function toast(msg, act) { const t = $('#toast'); toastAct = act || null; t.innerHTML = esc(msg) + (act ? ' <button data-a="toastact">Undo</button>' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; toastAct = null; }, act ? 4500 : 2600); }
 
 // ---------- events
 document.addEventListener('click', async e => {
@@ -407,6 +425,7 @@ document.addEventListener('click', async e => {
   const a = el.dataset.a, c = el.closest('[data-k]'), k = c && c.dataset.k;
   if (a === 'restore') return;
   if (a === 'photo') return pickPhoto(k);
+  if (a === 'got' && el.classList.contains('tick')) { c.classList.add('going'); await new Promise(r => setTimeout(r, 160)); }
   if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
   if (a === 'got') {
     const dk = c.dataset.dk; let g, x;
@@ -415,10 +434,11 @@ document.addEventListener('click', async e => {
     const m = memOf(k); if (x.id) m.id = x.id;
     if (isDone(g, x)) { if (x.checked) { toast('Ticked in Notes'); return; } delete done[dk]; const i = m.buys.map(b => b.d).lastIndexOf(today()); if (i >= 0) m.buys.splice(i, 1); }
     else { done[dk] = 1; m.buys = (m.buys || []).filter(b => b.d !== today()); m.buys.push({ d: today(), store: x.store, line: x.line }); if (m.buys.length > 20) m.buys.shift(); if (navigator.vibrate) navigator.vibrate(15); }
-    store.set('done', done); saveMem();
-    const y = c.getBoundingClientRect().top; render();
-    const n = document.querySelector(`[data-dk="${CSS.escape(dk)}"]`); if (n) window.scrollBy(0, n.getBoundingClientRect().top - y);
+    store.set('done', done); saveMem(); render();
+    if (done[dk]) toast('Got ' + x.base, () => { const b = document.querySelector(`.crow[data-dk="${CSS.escape(dk)}"] [data-a=got]`); if (b) b.click(); });
   }
+  else if (a === 'toastact') { const f = toastAct; $('#toast').hidden = true; toastAct = null; if (f) f(); }
+  else if (a === 'info') { const open = c.classList.toggle('open'); c.querySelector('.body').setAttribute('aria-expanded', open); }
   else if (a === 'teach') { const en = prompt('What is it in English?'); if (en && en.trim()) { memOf(k).teach = { en: en.trim() }; saveMem(); render(); } }
   else if (a === 'review') { tab = 'review'; render(); scrollTo(0, 0); }
   else if (a === 'vok' || a === 'vbad') { const m = memOf(k); m.verdict = { ok: a === 'vok', note: a === 'vok' ? '' : (m.verdict && m.verdict.note) || '', d: today() }; saveMem(); render(); if (a === 'vbad') { const i = document.querySelector(`[data-k="${CSS.escape(k)}"] .vnote`); if (i) i.focus(); } }
