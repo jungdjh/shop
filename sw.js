@@ -1,5 +1,5 @@
 // Offline + fast on weak store signal: answer from cache at once, refresh the cache in the background.
-const V = 'grab-v8';
+const V = 'grab-v9';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'guide.js', 'photos.js', 'icons.js', 'seed.js', 'fonts/plex.css', 'icon-180.png', 'grab.shortcut'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
