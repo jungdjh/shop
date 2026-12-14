@@ -3,7 +3,8 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).toLowerCase().replace(/[\s·.,!?~]+/g, '');
-const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dayOf = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const today = () => dayOf(new Date());
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('grab:' + k)) ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('grab:' + k, JSON.stringify(v)); } catch (e) { toast('Phone storage is full; make a backup in More.'); } },
@@ -389,7 +390,7 @@ function dinnerPlan() {
   const past = hist.filter(h => h.text !== listText);
   const lastSeen = {}, times = {};
   past.forEach(h => DISHES.forEach(([id, , , sig]) => { if (sig.some(k => h.keys.includes(k))) { times[id] = (times[id] || 0) + 1; lastSeen[id] = h.d; } }));
-  const recent = new Set(); const cut = new Date(Date.now() - 12 * 864e5).toISOString().slice(0, 10);
+  const recent = new Set(); const cut = dayOf(new Date(Date.now() - 12 * 864e5));
   for (const m of Object.values(mem)) if (m.id && (m.buys || []).some(b => b.d >= cut)) recent.add(m.id);
   const planned = [], ideas = [];
   for (const d of DISHES) {
