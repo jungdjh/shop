@@ -99,16 +99,17 @@ function storeOf(line) {
 }
 
 // ---------- parse the note
-// Notes' text comes as "- [ ] item" (to buy) / "- [x] item" (checked off in Notes); store names have no box.
+// Notes' text (copied on the Mac) comes as "- [ ] item" (to buy) / "- [x] item" (checked off in Notes); store names have no box.
 function parse(text) {
   const raw = String(text || '').replace(/\r/g, '').replace(/[​﻿]/g, '').split('\n');
-  const BOX = /^\s*[-*•]?\s*\[( |x|X)\]\s*/;
+  // Shared from the iPhone, Notes writes "\t✓\titem" (checked) / "\t◦\titem" (to buy) instead.
+  const BOX = /^\s*(?:[-*•]?\s*\[( |x|X)\]|([✓◦])(?=\s))\s*/;
   const hasBoxes = raw.some(l => BOX.test(l));
   const groups = []; let cur = null;
   const push = (name, type, en) => { cur = { name, type, en, items: [] }; groups.push(cur); };
   for (let i = 0; i < raw.length; i++) {
     const bm = raw[i].match(BOX);
-    const checked = bm ? bm[1] !== ' ' : false;
+    const checked = bm ? (bm[2] ? bm[2] === '✓' : bm[1] !== ' ') : false;
     let line = raw[i].replace(BOX, '').replace(/^[\s\-*•☐☑✓◦▪︎]+/, '').trim();
     if (!line) continue;
     const clean = line.replace(/[:：]$/, '').trim();
