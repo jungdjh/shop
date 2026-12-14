@@ -53,7 +53,7 @@ const ROWS = [
 ['spam','스팸','Spam','Blue can with yellow lid. Comes in multi-packs at Costco.','Classic or "25% less sodium" (she usually knows which).','spam can','pantry'],
 ['samgyetang','삼계탕재료|삼계탕','Samgyetang herb pack','A small mesh/plastic pack of dried roots and jujubes for ginseng chicken soup. Near dried goods or the poultry. Some stores sell a whole kit with the small chicken.','Pack labelled 삼계탕재료. If she means the full meal, also 1–2 small Cornish hens.','samgyetang','pantry'],
 // ---- Seafood
-['ikura','이쿠라|이꾸라|연어알','Ikura (salmon roe)','Bright orange pearls in a small clear tray or jar, sashimi fridge or frozen section.','Plain or soy-marinated (醤油漬け). Check the count she wrote.','ikura salmon roe','sea'],
+['ikura','이쿠라|이꾸라','Ikura rice ball (삼각김밥)','Triangle rice ball wrapped in seaweed with salmon roe inside (いくら おにぎり), in the ready-to-eat fridge near sushi and bento.','The count she wrote is how many rice balls. Not a tray of plain roe.','ikura onigiri','fresh'],
 ['spicytuna','스파이시 투나|스파이시투나','Spicy tuna','Minced raw tuna mixed with spicy mayo, in a small tub or tray in the sashimi/sushi fridge.','Check the date; it is raw fish.','spicy tuna','sea'],
 ['myeongran','명란|명란젓','Pollock roe (myeongran)','Pink pairs of salted roe sacs in a small tray, fridge or freezer. Usually not spicy (that is mentaiko).','Plump, unbroken sacs.','pollock roe','sea'],
 ['mentaiko','멘타이코','Mentaiko (spicy pollock roe)','Red-pink pairs of chili-marinated roe sacs in a small tray, or a tube of mentaiko paste. Fridge or freezer.','Whole sacs for rice; tube for pasta. If she did not say, sacs.','mentaiko','sea'],
@@ -108,7 +108,7 @@ const ROWS = [
 ['pancake','팬케이크가루|핫케이크가루|팬케익가루','Pancake mix','Japanese hotcake mix (Morinaga yellow box, or Showa), 4 small bags inside.','Morinaga hotcake mix is the classic.','pancake mix','pantry'],
 ['hotteok','호떡믹스|호떡','Hotteok mix','Box with a dough mix + brown-sugar filling packet (Ottogi, CJ Beksul). Picture of round filled pancakes.','','hotteok','pantry'],
 ['sujebi','들깨수제비|수제비','Perilla sujebi (hand-torn noodle soup)','Packaged sujebi dough flakes with perilla-seed soup base, fridge/fresh noodle case. Chilgab Nongsan (칠갑농산) is a common brand.','Brand 칠갑농산 on the pack.','sujebi','fresh'],
-['udon_kitsune','유부우동|유부 우동','Kitsune udon','Instant udon bowl or pouch with a sweet fried-tofu sheet (Nissin Donbei, Maruchan Akai Kitsune).','"작은거" = the small size cup.','kitsune udon','noodle'],
+['udon_kitsune','유부우동|유부 우동','Kitsune udon (instant cup)','Instant udon bowl or pouch with a sweet fried-tofu sheet (Nissin Donbei, Maruchan Akai Kitsune).','"작은거" = the small size cup.','kitsune udon','noodle'],
 ['udon','우동','Udon','Frozen or vacuum-packed thick udon noodles (3–5 packs).','','udon noodles','noodle'],
 ['ramen','라면|신라면','Ramyeon','Instant noodles in multi-packs (Shin Ramyun red pack is the default).','','shin ramyun','noodle'],
 ['somen','소면|국수','Thin noodles (somyeon)','Thin white wheat noodles, bundled.','','somen noodles','noodle'],

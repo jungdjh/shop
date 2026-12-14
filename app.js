@@ -28,7 +28,6 @@ const CAT_ICON = { produce:'carrot', meat:'beef', sea:'fish', fresh:'egg', froze
 const AISLE_OF = { produce:0, meat:1, sea:1, fresh:1, frozen:2, pantry:3, noodle:3, bakery:3, drink:3, snack:4, house:5 };
 const AISLES = ['Produce', 'Fridge', 'Frozen', 'Dry & cans', 'Snacks', 'Household', 'Other'];
 const aisleOf = x => { const g = x.id && GUIDE[x.id]; return g && g.cat in AISLE_OF ? AISLE_OF[g.cat] : 6; };
-const PHOTOS = window.PHOTOS || {};
 
 function lev1(a, b) { // edit distance <= 1
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -247,8 +246,6 @@ function picHTML(x, small) {
   const own = photoURL[x.key];
   const img = (src, alt, lazy) => `<img src="${src}" alt="${alt}"${lazy ? ' loading="lazy"' : ''} class="${SEEN.has(src) ? 'in' : ''}" onload="this.classList.add('in');SEEN.add(this.getAttribute('src'))">`;
   if (own) return img(own, 'Your photo');
-  const p = x.id && PHOTOS[x.id];
-  if (p) return img('img/' + p.f, '', true);
   const g = x.id && GUIDE[x.id];
   return `<span class="noph">${ic(g ? CAT_ICON[g.cat] || 'shopping-cart' : 'search')}${small ? '' : '<span>No photo yet</span>'}</span>`;
 }
@@ -270,9 +267,9 @@ function lastLine(x) {
   const verdict = v ? (v.ok ? `<span class="vok">${ic('check')}right</span>` : `<span class="vbad">wanted: ${esc(v.note || 'something else')}</span>`) : '';
   return `<div class="last">${own ? `<img src="${own}" alt="">` : ''}<span><b>Last time</b> ${what}${lb && m.pick ? ' · ' + fmtDate(lb.d) : ''} ${verdict}</span></div>`;
 }
-// Clean product cutout (made from David's photo) > his photo > stock photo > icon
+// Clean product cutout (made from David's photo) > his photo > icon. No stand-in photos (David, 2026-12-13).
 const cutURL = {};
-function thumbSrc(x) { return cutURL[x.key] || photoURL[x.key] || (x.id && PHOTOS[x.id] ? 'img/' + PHOTOS[x.id].f : ''); }
+function thumbSrc(x) { return cutURL[x.key] || photoURL[x.key] || ''; }
 function row(g, x) {
   const src = thumbSrc(x), d = isDone(g, x);
   const gd = x.id && GUIDE[x.id];
@@ -285,9 +282,9 @@ function row(g, x) {
 function bigView(k, dk) {
   let g, x; for (const gg of groups) for (const xx of gg.items) if (xx.key === k && (!dk || doneKey(gg, xx) === dk) && !g) { g = gg; x = xx; }
   if (!x) return;
-  const { en, g: gd } = itemTitle(x), own = photoURL[k], cut = cutURL[k], stock = x.id && PHOTOS[x.id] && 'img/' + PHOTOS[x.id].f;
-  const hero = cut || own || stock;
-  const real = cut ? own : (own && stock ? stock : '');
+  const { en, g: gd } = itemTitle(x), own = photoURL[k], cut = cutURL[k];
+  const hero = cut || own;
+  const real = cut ? own : '';
   const q = encodeURIComponent((gd ? gd.q + ' ' : '') + x.base);
   const d = isDone(g, x);
   const el = $('#sheet');
@@ -500,7 +497,7 @@ const askFile = {};
 async function prepAsk(k) {
   if (askFile[k]) return;
   const x = groups.flatMap(g => g.items).find(i => i.key === k); if (!x) return;
-  const src = photoURL[k] || (x.id && PHOTOS[x.id] && 'img/' + PHOTOS[x.id].f);
+  const src = photoURL[k];
   if (!src) return;
   try { const b = await (await fetch(src)).blob(); askFile[k] = new File([b], 'grab.jpg', { type: b.type || 'image/jpeg' }); } catch (e) {}
 }
