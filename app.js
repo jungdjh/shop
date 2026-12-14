@@ -323,7 +323,9 @@ function renderList() {
   let total = 0, got = 0; const inNotes = [], skipped = [];
   const secs = [];
   groups.forEach((g, gi) => {
-    const items = g.items.filter(x => !x.skip && !x.checked);
+    let items = g.items.filter(x => !x.skip && !x.checked);
+    // walking order: produce first, household last; unknown items keep her order at the end
+    if (store.get('walk', true)) items = items.map((x, i) => [aisleOf(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2]);
     g.items.forEach(x => { if (x.skip) skipped.push(x); else if (x.checked) inNotes.push(x); });
     if (!items.length) return;
     const todo = items.filter(x => !isDone(g, x)), doneI = items.filter(x => isDone(g, x));
@@ -429,6 +431,8 @@ function renderMore() {
   return `<section class="more"><h2>More</h2>
     <div class="box"><h3>One tap from Notes</h3><p>The <b>Grab</b> shortcut reads the shared 쇼핑 note and opens it here. Nothing changes in Notes.</p>
       <button class="big" data-a="setup">Set up the shortcut</button></div>
+    <div class="box"><h3>Walking order</h3><p>${store.get('walk', true) ? 'On: in each store, produce first, then fridge, frozen, dry goods, snacks, household.' : 'Off: items in the order she wrote them.'}</p>
+      <button data-a="walk" aria-pressed="${store.get('walk', true)}">${store.get('walk', true) ? 'Use her order' : 'Use walking order'}</button></div>
     <div class="box"><h3>Paste a list</h3>${pasteBox()}</div>
     <div class="box"><h3>Backup</h3><p>Grab remembers ${nMem} item${nMem === 1 ? '' : 's'} and your photos on this phone only. Save a backup to Files now and then so nothing is lost.</p>
       <div class="row"><button data-a="backup">Save backup</button><label class="btn">Restore<input type="file" accept="application/json,.json" data-a="restore" hidden></label></div></div>
@@ -541,6 +545,7 @@ document.addEventListener('click', async e => {
   else if (a === 'jump') { const s = document.getElementById('s' + el.dataset.s); if (s) { const st = document.querySelector('.stick'); window.scrollTo({ top: s.getBoundingClientRect().top + scrollY - (st ? st.offsetHeight : 0) - 4, behavior: 'smooth' }); } }
   else if (a === 'copymiss') { try { await navigator.clipboard.writeText(el.dataset.v); toast('Copied. Paste it into the 쇼핑 note.'); } catch (err) { prompt('Copy these lines:', el.dataset.v); } }
   else if (a === 'backup') backup();
+  else if (a === 'walk') { store.set('walk', !store.get('walk', true)); render(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); const r = e.target.closest && e.target.closest('.it'); if (r && (e.key === ' ' || e.key === 'Enter') && e.target === r) { e.preventDefault(); r.click(); } });
 document.addEventListener('change', async e => {
