@@ -148,8 +148,10 @@ function parseLine(line, storeType) {
   const m = matchItem(s);
   if (m && m.rest) { notes.unshift(m.rest); s = s.slice(0, s.length - m.rest.length).trim() || s; }
   const note = notes.filter(Boolean).join(' · ');
-  const id = m ? m.id : null;
-  return { line, base: s, id, key: 'w:' + norm(s), qty, note, noteEn: note ? translateNote(note) : '', skip, store: storeType };
+  // A store can give her word its own meaning (at 클로버, 멜론 = melon pan); keep its memory and photo apart too.
+  const over = m && STORE_MEANS[storeType] && STORE_MEANS[storeType][m.id];
+  const id = over || (m ? m.id : null);
+  return { line, base: s, id, key: 'w:' + norm(s) + (over ? '@' + storeType : ''), qty, note, noteEn: note ? translateNote(note) : '', skip, store: storeType };
 }
 
 // ---------- state

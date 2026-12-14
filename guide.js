@@ -148,16 +148,28 @@ const ROWS = [
 ['minitote','트죠마이크로미니백|미니백|마이크로미니백','Trader Joe\'s mini tote bag','The tiny canvas Trader Joe\'s tote, near the registers (limited, sells out fast).','Ask a crew member if you don\'t see it.','tote bag','house'],
 ['detergent','세제|주방세제','Detergent','','','detergent','house'],
 ['ziploc','지퍼백|랩|호일','Bags / wrap / foil','','','zipper bag','house'],
+// ---- Clover (bakery next to Mitsuwa): rice balls and breads. Her short words mean these there (see STORE_MEANS).
+['melonpan','멜론빵|메론빵','Melon pan (멜론빵)','Round sweet bun with a crackly cookie crust scored in a grid on top.','At 클로버, "멜론" means this bun, not a melon.','melon pan','bakery'],
+['cheesebread','치즈빵','Cheese bread (치즈빵)','Soft bakery bun with cheese baked in or on top.','At 클로버, "치즈" means this bun, not a block of cheese.','cheese bread','bakery'],
+['onigiri_tuna','스파이시투나삼각김밥|참치삼각김밥','Spicy tuna rice ball (삼각김밥)','Triangle rice ball in seaweed with spicy tuna inside, in the ready-to-eat case.','The count she wrote is how many rice balls.','spicy tuna onigiri','bakery'],
+['onigiri_mentaiko','멘타이코삼각김밥|명란삼각김밥','Mentaiko rice ball (삼각김밥)','Triangle rice ball in seaweed with spicy pollock roe inside, in the ready-to-eat case.','The count she wrote is how many rice balls.','mentaiko onigiri','bakery'],
+['onigiri_spam','스팸삼각김밥|스팸무스비','Spam rice ball (삼각김밥)','Rice ball with a slice of Spam, wrapped in seaweed, in the ready-to-eat case.','The count she wrote is how many.','spam onigiri','bakery'],
 ];
 
 // Store words she uses as section headers -> store type.
 const STORES = [
-  ['jp', '일본마트|일본 마트|미쯔와|미츠와|니지야|마루카이', 'Japanese market'],
-  ['kr', '한인마트|한국마트|한아름|H마트|에이치마트|한남체인|갤러리아|한국 마트', 'Korean market'],
+  ['jp', '일본마트|일본 마트|미쯔와|미츠와|니지야|마루카이|도쿄센트럴|토쿄센트럴|도쿄 센트럴', 'Mitsuwa (or Tokyo Central)'],
+  ['kr', '한인마트|한국마트|한아름|H마트|에이치마트|한남체인|갤러리아|한국 마트|한국마켓|한국 마켓', 'Hankook Market (or H Mart)'],
+  ['clover', '클로버', 'Clover bakery (next to Mitsuwa)'],
   ['costco', '코스트코|코스코', 'Costco'],
   ['tj', '트죠|트레이더조|트레이더 조|트조', "Trader Joe's"],
-  ['other', '클로버|타겟|월마트|세이프웨이|홀푸드|스프라우츠|99랜치|랜치', ''],
+  ['other', '타겟|월마트|세이프웨이|홀푸드|스프라우츠|99랜치|랜치', ''],
 ];
+
+// The same short word means a different thing at some stores (her words, David 2026-12-13).
+const STORE_MEANS = {
+  clover: { melon: 'melonpan', cheese: 'cheesebread', ikura: 'ikura', spicytuna: 'onigiri_tuna', mentaiko: 'onigiri_mentaiko', spam: 'onigiri_spam', myeongran: 'onigiri_mentaiko' },
+};
 
 // Words inside her notes -> English, for the "her note" line.
 const NOTE_WORDS = [
