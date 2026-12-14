@@ -59,6 +59,9 @@ function matchItem(base) {
     if (spaced || isNoteLike(rest)) return { id, rest: rest.trim() };
   }
   if (n.length >= 4) for (const [a, id, len] of ALIASES) if (len >= 4 && lev1(a, n)) return { id, rest: '' };
+  // "냉동만두", "유기농 두부": a describing word in front of a known item
+  const pre = base.trim().match(/^(냉동|냉장|생|유기농|국산|수입|작은|큰|미니|대용량)\s*(.{2,})$/);
+  if (pre) { const m = matchItem(pre[2]); if (m) return m; }
   return null;
 }
 
