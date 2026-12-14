@@ -183,6 +183,7 @@ function loadList(text, fromNote) {
   if (!text) { toast('The 쇼핑 note came through empty'); return; }
   if (text !== listText) {
     listText = text; groups = parse(text);
+    claimPhotos();
     // keep check-offs for items that are still on the list
     const live = new Set(groups.flatMap(g => g.items.map(x => doneKey(g, x))));
     for (const k of Object.keys(done)) if (!live.has(k)) delete done[k];
@@ -216,6 +217,20 @@ const idb = (() => {
   };
 })();
 const photoURL = {};
+// Photos belong to her word at a store: 김밥 at Trader Joe's is frozen kimbap, at 한인마트 something else
+// (David, 2026-12-13). Keys that already carry a store meaning (w:치즈@clover) stay as they are.
+const pkey = (k, st) => k.includes('@') || !st ? k : k + '@' + st;
+const pk = x => pkey(x.key, x.store);
+// A photo saved before photos had stores moves to the first store on the list that has the word.
+async function claimPhotos() {
+  let moved = 0;
+  for (const g of groups) for (const x of g.items) {
+    const p = pk(x);
+    if (p === x.key || photoURL[p] || !photoURL[x.key] || !photoURL[x.key].startsWith('blob:')) continue;
+    try { const b = await idb.get(x.key); if (!b) continue; await idb.put(p, b); await idb.del(x.key); photoURL[p] = photoURL[x.key]; delete photoURL[x.key]; moved++; } catch (e) {}
+  }
+  if (moved) { render(); prepBackup(); }
+}
 async function loadPhotos() {
   try {
     const keys = await idb.keys();
@@ -245,7 +260,7 @@ function itemTitle(x) { const g = x.id && GUIDE[x.id]; const t = mem[x.key] && m
 
 const SEEN = new Set(); // photos already shown once: no fade on redraw
 function picHTML(x, small) {
-  const own = photoURL[x.key];
+  const own = photoURL[pk(x)];
   const img = (src, alt, lazy) => `<img src="${src}" alt="${alt}"${lazy ? ' loading="lazy"' : ''} class="${SEEN.has(src) ? 'in' : ''}" onload="this.classList.add('in');SEEN.add(this.getAttribute('src'))">`;
   if (own) return img(own, 'Your photo');
   const g = x.id && GUIDE[x.id];
@@ -264,19 +279,19 @@ function lastLine(x) {
   const m = mem[x.key]; if (!m) return '';
   const lb = lastBuy(x.key), v = m.verdict;
   if (!lb && !v) return '';
-  const own = photoURL[x.key];
+  const own = photoURL[pk(x)];
   const what = m.pick ? esc(m.pick) : lb ? 'Bought ' + fmtDate(lb.d) : '';
   const verdict = v ? (v.ok ? `<span class="vok">${ic('check')}right</span>` : `<span class="vbad">wanted: ${esc(v.note || 'something else')}</span>`) : '';
   return `<div class="last">${own ? `<img src="${own}" alt="">` : ''}<span><b>Last time</b> ${what}${lb && m.pick ? ' · ' + fmtDate(lb.d) : ''} ${verdict}</span></div>`;
 }
 // Clean product cutout (made from David's photo) > his photo > icon. No stand-in photos (David, 2026-12-13).
 const cutURL = {};
-function thumbSrc(x) { return cutURL[x.key] || photoURL[x.key] || ''; }
+function thumbSrc(x) { return cutURL[pk(x)] || photoURL[pk(x)] || ''; }
 function row(g, x) {
   const src = thumbSrc(x), d = isDone(g, x);
   const gd = x.id && GUIDE[x.id];
   return `<div class="it${d ? ' done' : ''}" data-k="${esc(x.key)}" data-dk="${esc(doneKey(g, x))}" data-a="got" role="checkbox" aria-checked="${d}" tabindex="0">
-    <button class="th${cutURL[x.key] ? ' cut' : ''}" data-a="big" aria-label="Show picture of ${esc(x.line)}">${src ? `<img src="${src}" alt="" loading="lazy">` : ic(gd ? CAT_ICON[gd.cat] || 'shopping-cart' : 'search')}</button>
+    <button class="th${cutURL[pk(x)] ? ' cut' : ''}" data-a="big" aria-label="Show picture of ${esc(x.line)}">${src ? `<img src="${src}" alt="" loading="lazy">` : ic(gd ? CAT_ICON[gd.cat] || 'shopping-cart' : 'search')}</button>
     <span class="nm">${esc(x.line)}</span>
     <span class="bx">${ic('check')}</span>
   </div>`;
@@ -284,13 +299,13 @@ function row(g, x) {
 function bigView(k, dk) {
   let g, x; for (const gg of groups) for (const xx of gg.items) if (xx.key === k && (!dk || doneKey(gg, xx) === dk) && !g) { g = gg; x = xx; }
   if (!x) return;
-  const { en, g: gd } = itemTitle(x), own = photoURL[k], cut = cutURL[k];
+  const p = pk(x), { en, g: gd } = itemTitle(x), own = photoURL[p], cut = cutURL[p];
   const hero = cut || own;
   const real = cut ? own : '';
   const q = encodeURIComponent((gd ? gd.q + ' ' : '') + x.base);
   const d = isDone(g, x);
   const el = $('#sheet');
-  el.innerHTML = `<div class="sh-in" data-k="${esc(k)}" data-dk="${esc(doneKey(g, x))}" role="dialog" aria-modal="true" aria-label="${esc(x.line)}">
+  el.innerHTML = `<div class="sh-in" data-k="${esc(k)}" data-pk="${esc(p)}" data-dk="${esc(doneKey(g, x))}" role="dialog" aria-modal="true" aria-label="${esc(x.line)}">
     <button class="x" data-a="close" aria-label="Close">${ic('x')}</button>
     <div class="hero${cut ? ' cut' : ''}">${hero ? `<img src="${hero}" alt="">` : `<span class="noph">${ic(gd ? CAT_ICON[gd.cat] || 'shopping-cart' : 'search')}<span>No photo yet</span></span>`}</div>
     <h2>${esc(x.line)}</h2>
@@ -499,7 +514,7 @@ const askFile = {};
 async function prepAsk(k) {
   if (askFile[k]) return;
   const x = groups.flatMap(g => g.items).find(i => i.key === k); if (!x) return;
-  const src = photoURL[k];
+  const src = photoURL[pk(x)];
   if (!src) return;
   try { const b = await (await fetch(src)).blob(); askFile[k] = new File([b], 'grab.jpg', { type: b.type || 'image/jpeg' }); } catch (e) {}
 }
@@ -517,7 +532,7 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, c = el.closest('[data-k]'), k = c && c.dataset.k;
   if (a === 'restore') return;
-  if (a === 'photo') return pickPhoto(k);
+  if (a === 'photo') return pickPhoto(c.dataset.pk || k);
   if (a === 'ask') return askHer(k);
   if (a === 'big') { e.stopPropagation(); return bigView(k, c.dataset.dk); }
   if (a === 'close' || el.id === 'sheet') { if (e.target === el || a === 'close') closeSheet(); return; }
@@ -591,7 +606,7 @@ async function restore(f) {
     for (const [k, v] of Object.entries(d.mem || {})) { const m = memOf(k); const seen = new Set(m.buys.map(b => b.d)); m.buys = [...m.buys, ...(v.buys || []).filter(b => !seen.has(b.d))].sort((a, b) => a.d < b.d ? -1 : 1); if (v.verdict && (!m.verdict || v.verdict.d > m.verdict.d)) m.verdict = v.verdict; if (v.teach && !m.teach) m.teach = v.teach; if (v.pick && !m.pick) m.pick = v.pick; }
     const have = new Set(hist.map(h => h.d + h.text)); hist = [...hist, ...(d.hist || []).filter(h => !have.has(h.d + h.text))].sort((a, b) => a.d < b.d ? -1 : 1).slice(-60);
     for (const [k, u] of Object.entries(d.photos || {})) { const b = await (await fetch(u)).blob(); await idb.put(k, b); photoURL[k] = URL.createObjectURL(b); }
-    saveMem(); store.set('hist', hist); render(); toast('Backup restored');
+    saveMem(); store.set('hist', hist); await claimPhotos(); render(); toast('Backup restored');
   } catch (e) { toast('That file is not a Grab backup'); }
 }
 
@@ -610,7 +625,12 @@ window.addEventListener('hashchange', takeIncoming);
   render();
   await loadPhotos();
   // David's trip photos ship with the app; a photo taken on the phone still wins.
-  if (typeof SEED !== 'undefined') for (const [k, u] of Object.entries(SEED.photos || {})) { if (!photoURL[k]) photoURL[k] = u; if (photoURL[k] === u) cutURL[k] = u.replace('img/own/', 'img/cut/').replace(/\.jpg$/, '.webp'); }
+  // His trip photos belong to the store he took them in.
+  if (typeof SEED !== 'undefined') {
+    const where = Object.fromEntries(SEED.items.map(([k, , st]) => [k, st]));
+    for (const [w, u] of Object.entries(SEED.photos || {})) { const k = pkey(w, where[w]); if (!photoURL[k]) photoURL[k] = u; if (photoURL[k] === u) cutURL[k] = u.replace('img/own/', 'img/cut/').replace(/\.jpg$/, '.webp'); }
+  }
+  await claimPhotos();
   if (Object.keys(photoURL).length) render();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
